@@ -409,6 +409,135 @@
   .md-cell .v{margin-top:4px;font-size:13.5px;color:#26262b;}
   .md-dep{margin-top:18px;font-size:12.5px;color:#8f8f96;line-height:1.8;}
 
+  /* ===== 探索页 ===== */
+  body.exp-mode .main-head,
+  body.exp-mode .scroll,
+  body.exp-mode .composer-wrap{display:none;}
+  body.exp-mode .sidebar{display:none;}
+  .exp-view{display:none;flex:1;min-height:0;flex-direction:column;padding:22px 32px 24px;}
+  body.exp-mode .exp-view{display:flex;}
+  .exp-inner{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:1080px;margin:0 auto;}
+
+  .exp-hero{
+    position:relative;flex:0 0 auto;display:flex;align-items:center;gap:24px;overflow:hidden;
+    padding:20px 24px;border-radius:18px;border:1px solid #e9e9f5;
+    background:linear-gradient(118deg,#eef2ff 0%,#f7f9ff 46%,#fbf6ff 100%);
+  }
+  .exp-hero::after{
+    content:"";position:absolute;right:-70px;top:-110px;width:280px;height:280px;border-radius:50%;
+    background:radial-gradient(circle,#dde5ff 0%,rgba(221,229,255,0) 68%);pointer-events:none;
+  }
+  .exp-hero-txt{position:relative;min-width:0;}
+  .exp-hero h1{font-size:21px;font-weight:700;letter-spacing:-.3px;color:#15151a;}
+  .exp-hero p{margin-top:7px;font-size:12.5px;color:#8b8b96;}
+  .exp-search{position:relative;margin-left:auto;width:262px;flex:0 0 auto;z-index:1;}
+  .exp-search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#a9a9b4;}
+  .exp-search input{
+    width:100%;height:38px;border-radius:10px;border:1px solid #e6e6f0;background:#fff;
+    padding:0 13px 0 35px;font-family:inherit;font-size:13px;color:#232327;outline:none;
+    transition:border-color .15s,box-shadow .15s;
+  }
+  .exp-search input::placeholder{color:#b3b3bd;}
+  .exp-search input:focus{border-color:#c5cff8;box-shadow:0 0 0 3px rgba(79,107,246,.09);}
+
+  .exp-bar{display:flex;align-items:center;gap:12px;padding:16px 2px 13px;flex:0 0 auto;}
+  .exp-seg{display:inline-flex;gap:2px;padding:3px;background:#f1f1f5;border-radius:11px;}
+  .exp-seg button{height:27px;padding:0 13px;border-radius:8px;font-size:12.5px;color:#5e5e66;
+    transition:background .15s,color .15s,box-shadow .15s;}
+  .exp-seg button:hover{color:#2f2f33;}
+  .exp-seg button.on{background:#fff;color:#1d1d21;font-weight:500;box-shadow:0 1px 3px rgba(20,22,34,.1);}
+  .exp-count{margin-left:auto;font-size:12px;color:#a6a6ae;font-variant-numeric:tabular-nums;}
+
+  .exp-scroll{flex:1;min-height:0;overflow-y:auto;padding:0 2px 6px;}
+  .exp-scroll::-webkit-scrollbar{width:6px;}
+  .exp-scroll::-webkit-scrollbar-thumb{background:#dedee2;border-radius:3px;}
+
+  /* 精选大卡 */
+  .exp-featrow{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:13px;}
+  .exp-feat{
+    position:relative;overflow:hidden;border:1px solid #e7e8f6;border-radius:18px;padding:24px 26px;
+    background:linear-gradient(135deg,#ffffff 34%,#f3f6ff 100%);
+    display:flex;flex-direction:column;justify-content:space-between;min-height:196px;
+    transition:box-shadow .18s,border-color .18s;
+  }
+  .exp-feat::after{
+    content:"";position:absolute;right:-56px;bottom:-72px;width:210px;height:210px;border-radius:50%;
+    background:radial-gradient(circle,#e7edff 0%,rgba(231,237,255,0) 70%);
+  }
+  .exp-feat:hover{box-shadow:0 12px 30px rgba(30,40,90,.08);border-color:#dfe2f6;}
+  .ft-tag{
+    position:relative;display:inline-flex;align-items:center;gap:6px;align-self:flex-start;height:22px;padding:0 9px;
+    border-radius:7px;background:#eef2ff;color:#4160e8;font-size:11px;font-weight:600;letter-spacing:.2px;
+  }
+  .ft-top{position:relative;display:flex;align-items:center;gap:14px;margin-top:16px;}
+  .ft-icon{width:52px;height:52px;border-radius:14px;flex:0 0 52px;display:flex;align-items:center;justify-content:center;
+    font-size:20px;font-weight:600;box-shadow:0 6px 16px rgba(30,40,90,.07);}
+  .ft-name{font-size:18px;font-weight:700;letter-spacing:-.25px;color:#17171c;}
+  .ft-sub{margin-top:5px;font-size:12px;color:#9a9aa4;}
+  .ft-desc{position:relative;margin-top:14px;font-size:13px;line-height:1.75;color:#5c5c65;max-width:92%;}
+  .ft-foot{position:relative;margin-top:16px;display:flex;align-items:center;gap:8px;font-size:11.5px;color:#8f8f99;}
+  .ft-chip{height:22px;padding:0 9px;border-radius:7px;background:#fff;border:1px solid #ececf4;
+    display:inline-flex;align-items:center;font-variant-numeric:tabular-nums;}
+
+  .exp-side{display:grid;grid-template-rows:1fr 1fr;gap:13px;min-height:0;}
+  .exp-mini{
+    border:1px solid var(--line);border-radius:16px;padding:15px 16px;background:#fff;
+    display:flex;align-items:center;gap:12px;transition:border-color .16s,box-shadow .16s,transform .16s;
+  }
+  .exp-mini:hover{border-color:#dcdde4;box-shadow:0 8px 20px rgba(20,22,34,.06);transform:translateY(-1px);}
+  .exp-mini .exp-icon{width:38px;height:38px;flex:0 0 38px;border-radius:11px;}
+  .exp-mini .m-name{font-size:13.5px;font-weight:600;color:#1d1d21;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .exp-mini .m-cat{margin-top:4px;font-size:11.5px;color:#a2a2a9;}
+
+  /* 分组标题 */
+  .exp-sec{display:flex;align-items:baseline;gap:9px;margin:22px 2px 12px;}
+  .exp-sec h2{font-size:14.5px;font-weight:650;color:#17171c;letter-spacing:-.2px;}
+  .exp-sec span{font-size:11.5px;color:#a6a6ae;}
+
+  /* 卡片网格 */
+  .exp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;}
+  .exp-card{
+    position:relative;border:1px solid var(--line);border-radius:15px;padding:16px;background:#fff;
+    transition:border-color .16s,box-shadow .16s,transform .16s;
+  }
+  .exp-card:hover{border-color:#dcdde4;box-shadow:0 10px 24px rgba(20,22,34,.07);transform:translateY(-2px);}
+  .exp-top{display:flex;align-items:center;gap:11px;}
+  .exp-icon{width:38px;height:38px;border-radius:11px;flex:0 0 38px;display:flex;align-items:center;justify-content:center;
+    font-size:14px;font-weight:600;}
+  .exp-main{flex:1;min-width:0;}
+  .exp-name{font-size:13.5px;font-weight:600;color:#1d1d21;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .exp-cat{margin-top:3px;font-size:11.5px;color:#a2a2a9;}
+  .exp-desc{margin-top:11px;font-size:12.5px;line-height:1.72;color:#7c7c85;height:43px;overflow:hidden;}
+  .exp-foot{margin-top:12px;padding-top:10px;border-top:1px solid #f3f3f6;display:flex;align-items:center;
+    justify-content:space-between;font-size:11.5px;color:#a6a6ae;}
+  .exp-foot b{font-weight:500;color:#6f6f79;}
+  .exp-newchip{position:absolute;top:14px;right:14px;height:19px;padding:0 7px;border-radius:6px;
+    background:#f0f5ff;color:#4a68e9;font-size:10.5px;font-weight:600;display:flex;align-items:center;}
+  .exp-date{position:absolute;top:14px;right:14px;font-size:11px;color:#b0b0b8;font-variant-numeric:tabular-nums;}
+  .exp-date.recent{top:12px;height:19px;padding:0 7px;border-radius:6px;display:flex;align-items:center;
+    background:#f0f4ff;color:#4a68e9;font-weight:500;font-size:10.5px;}
+  .exp-empty{padding:54px 0;text-align:center;font-size:12.5px;color:#b0b0b8;}
+
+  /* 热度榜 */
+  .exp-hotlist{border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden;}
+  .hot-row{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid #f4f4f7;transition:background .15s;}
+  .hot-row:last-child{border-bottom:none;}
+  .hot-row:hover{background:#fafafd;}
+  .hot-rank{width:22px;flex:0 0 22px;text-align:center;font-size:12.5px;font-weight:600;color:#b3b3bb;
+    font-variant-numeric:tabular-nums;}
+  .hot-rank.t1{color:#e0742c;}
+  .hot-rank.t2{color:#8a8fb0;}
+  .hot-rank.t3{color:#b98a5c;}
+  .hot-icon{width:36px;height:36px;border-radius:10px;flex:0 0 36px;display:flex;align-items:center;justify-content:center;
+    font-size:13.5px;font-weight:600;}
+  .hot-main{width:210px;flex:0 0 210px;min-width:0;}
+  .hot-name{font-size:13.5px;font-weight:600;color:#1d1d21;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .hot-cat{margin-top:3px;font-size:11.5px;color:#a2a2a9;}
+  .hot-bar{flex:1;min-width:0;height:6px;border-radius:999px;background:#f2f2f6;overflow:hidden;}
+  .hot-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#aebcf9,#6d86f5);}
+  .hot-dl{width:96px;flex:0 0 96px;text-align:right;font-size:12px;color:#6f6f79;font-variant-numeric:tabular-nums;}
+  .hot-dl em{font-style:normal;color:#b0b0b8;font-size:11px;margin-left:4px;}
+
   /* ===== 设置页 ===== */
   .set-view{display:none;flex:1;min-height:0;flex-direction:column;padding:20px 30px 22px;}
   body.set-mode .set-view{display:flex;}
@@ -619,7 +748,14 @@
     <div class="brand-logo">LOGO</div>
   </button>
 
-  <button class="rail-item active" id="railChats" title="会话列表" data-i18n-title="rail.chats">
+  <button class="rail-item" id="railExplore" title="探索">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M15.6 8.4l-2 5.2-5.2 2 2-5.2z"/>
+    </svg>
+  </button>
+
+  <button class="rail-item active" id="railChats" title="会话" data-i18n-title="rail.chats">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="M20 13a3 3 0 0 1-3 3H9l-4 3V6a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v7z"/>
       <path d="M8 9h8M8 12.5h5"/>
@@ -799,6 +935,35 @@
     </div>
   </section>
 
+  <!-- ===== 探索页 ===== -->
+  <section class="exp-view" id="expView">
+    <div class="exp-inner">
+      <div class="exp-hero">
+        <div class="exp-hero-txt">
+          <h1 id="expGreet">下午好，admin</h1>
+          <p>挑一个趁手的模组，从今天开始改造你的世界。</p>
+        </div>
+        <div class="exp-search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+          </svg>
+          <input id="expSearch" placeholder="搜索模组、作者或分类">
+        </div>
+      </div>
+
+      <div class="exp-bar">
+        <div class="exp-seg" id="expSeg">
+          <button class="on" data-exp="rec">推荐</button>
+          <button data-exp="hot">热度排行</button>
+          <button data-exp="new">最新</button>
+        </div>
+        <div class="exp-count" id="expCount"></div>
+      </div>
+
+      <div class="exp-scroll" id="expScroll"></div>
+    </div>
+  </section>
+
   <!-- ===== 设置页 ===== -->
   <section class="set-view" id="setView">
     <div class="set-inner">
@@ -853,8 +1018,9 @@
             <div class="set-row">
               <div class="set-lb"><div class="t" data-i18n="set.start">启动页</div><div class="d" data-i18n="set.start.d">打开网页时默认进入的页面</div></div>
               <div class="seg" data-seg="start">
-                <button class="on" data-i18n="set.start.chat">会话</button>
-                <button data-i18n="set.start.mod">Mod 库</button>
+                <button class="on" data-start="exp" data-i18n="set.start.exp">探索</button>
+                <button data-start="chat" data-i18n="set.start.chat">会话</button>
+                <button data-start="mod" data-i18n="set.start.mod">Mod 库</button>
               </div>
             </div>
             <div class="set-row">
@@ -1537,9 +1703,11 @@ document.getElementById('collapseBtn').addEventListener('click', function(){
 });
 
 railChats.addEventListener('click', function(){
-  var inPage = document.body.classList.contains('mod-mode') || document.body.classList.contains('set-mode');
+  var inPage = document.body.classList.contains('mod-mode') || document.body.classList.contains('set-mode')
+            || document.body.classList.contains('exp-mode');
   document.body.classList.remove('mod-mode');
   document.body.classList.remove('set-mode');
+  document.body.classList.remove('exp-mode');
   railItems.forEach(function(el){ el.classList.remove('active'); });
   if (inPage){
     document.body.classList.remove('mini');
@@ -1551,6 +1719,7 @@ railChats.addEventListener('click', function(){
 document.getElementById('railLogo').addEventListener('click', function(){
   document.body.classList.remove('mod-mode');
   document.body.classList.remove('set-mode');
+  document.body.classList.remove('exp-mode');
   railItems.forEach(function(el){ el.classList.remove('active'); });
   togglePanel();
 });
@@ -1864,17 +2033,24 @@ function setZoom(z){
     if (e.key === 'Escape' && !document.getElementById('cropMask').hidden) closeCrop();
   });
 })();
+var VIEW_OF = { railExplore: 'exp-mode', railApps: 'mod-mode', railSettings: 'set-mode' };
 railItems.forEach(function(btn){
   if (btn.id === 'railChats') return;
   btn.addEventListener('click', function(){
-    var wasSame = document.body.classList.contains('mod-mode') && btn.id === 'railApps'
-              || document.body.classList.contains('set-mode') && btn.id === 'railSettings';
+    var want = VIEW_OF[btn.id];
+    if (!want) return;
+    var wasSame = document.body.classList.contains(want);
     railItems.forEach(function(el){ el.classList.remove('active'); });
     btn.classList.add('active');
-    document.body.classList.toggle('mod-mode', btn.id === 'railApps');
-    document.body.classList.toggle('set-mode', btn.id === 'railSettings');
+    document.body.classList.remove('exp-mode', 'mod-mode', 'set-mode');
+    document.body.classList.add(want);
     if (wasSame) return;
-    if (btn.id === 'railApps'){
+    if (btn.id === 'railExplore'){
+      paintGreet();
+      renderExplore();
+      staggerIn(document.querySelectorAll('.exp-feat, .exp-mini, .exp-card, .hot-row'));
+      fadeIn(document.querySelector('.exp-hero'), { y: 8 });
+    } else if (btn.id === 'railApps'){
       staggerIn(document.querySelectorAll('.mod-side, .mod-detail'));
       staggerIn(document.querySelectorAll('.mod-head h1, .mod-head .sub'));
     } else {
@@ -1887,6 +2063,176 @@ railItems.forEach(function(btn){
     }
   });
 });
+
+/* ========== 探索页 ========== */
+var DISCOVER = [
+  { n:'Mod 名称占位 01', c:'分类占位', k:'M', bg:'#e9efff', fg:'#3f63f5', a:'作者占位', v:'1.0.0', dl:'—', up:'2026-12-10', hot:900, rec:1,
+    d:'占位描述：一句话说明这个模组做什么、适合什么整合包。' },
+  { n:'Mod 名称占位 02', c:'分类占位', k:'M', bg:'#fff1e6', fg:'#d9812f', a:'作者占位', v:'1.0.0', dl:'—', up:'2026-12-08', hot:820, rec:2,
+    d:'占位描述：一句话说明这个模组做什么、适合什么整合包。' },
+  { n:'Mod 名称占位 03', c:'分类占位', k:'M', bg:'#eafaf1', fg:'#2f9e6b', a:'作者占位', v:'1.0.0', dl:'—', up:'2026-12-06', hot:760, rec:3,
+    d:'占位描述：一句话说明这个模组做什么、适合什么整合包。' },
+  { n:'Mod 名称占位 04', c:'分类占位', k:'M', bg:'#f2ecff', fg:'#7a52d9', a:'作者占位', v:'1.0.0', dl:'—', up:'2026-12-04', hot:700, rec:4,
+    d:'占位描述：一句话说明这个模组做什么、适合什么整合包。' },
+  { n:'Mod 名称占位 05', c:'分类占位', k:'M', bg:'#eaf3ff', fg:'#2f77d9', a:'作者占位', v:'1.0.0', dl:'—', up:'2026-12-01', hot:640, rec:0,
+    d:'占位描述：一句话说明这个模组做什么、适合什么整合包。' },
+  { n:'Mod 名称占位 06', c:'分类占位', k:'M', bg:'#fdf0f0', fg:'#cf4a4a', a:'作者占位', v:'1.0.0', dl:'—', up:'2026-11-28', hot:580, rec:0,
+    d:'占位描述：一句话说明这个模组做什么、适合什么整合包。' },
+  { n:'Mod 名称占位 07', c:'分类占位', k:'M', bg:'#f6f7e9', fg:'#8a8f2f', a:'作者占位', v:'1.0.0', dl:'—', up:'2026-11-24', hot:520, rec:0,
+    d:'占位描述：一句话说明这个模组做什么、适合什么整合包。' },
+  { n:'Mod 名称占位 08', c:'分类占位', k:'M', bg:'#eaf6f4', fg:'#2f9088', a:'作者占位', v:'1.0.0', dl:'—', up:'2026-11-18', hot:460, rec:0,
+    d:'占位描述：一句话说明这个模组做什么、适合什么整合包。' },
+  { n:'Mod 名称占位 09', c:'分类占位', k:'M', bg:'#f0f0f4', fg:'#5a5a66', a:'作者占位', v:'1.0.0', dl:'—', up:'2026-11-12', hot:400, rec:0,
+    d:'占位描述：一句话说明这个模组做什么、适合什么整合包。' }
+];
+
+var expTab = 'rec';
+
+function expIcon(m, cls){
+  return '<div class="' + (cls || 'exp-icon') + '" style="background:' + m.bg + ';color:' + m.fg + '">' + m.k + '</div>';
+}
+
+function expCount(n, txt){
+  var el = document.getElementById('expCount');
+  if (el) el.textContent = n + ' 个模组' + (txt ? ' · ' + txt : '');
+}
+
+function cardHTML(m, opt){
+  opt = opt || {};
+  var badge = '';
+  if (opt.date) badge = '<span class="exp-date' + (opt.isNew ? ' recent' : '') + '">' + m.up.slice(5).replace('-', '/') + '</span>';
+  var foot = opt.date
+    ? '<span><b>' + m.a + '</b></span><span>' + m.up.slice(5).replace('-', '/') + ' 更新</span>'
+    : '<span><b>' + m.a + '</b> · v' + m.v + '</span><span>下载 ' + m.dl + '</span>';
+  return '<article class="exp-card">' + badge +
+    '<div class="exp-top">' + expIcon(m) +
+      '<div class="exp-main"><div class="exp-name">' + m.n + '</div>' +
+      '<div class="exp-cat">' + m.c + '</div></div>' +
+    '</div>' +
+    '<div class="exp-desc">' + m.d + '</div>' +
+    '<div class="exp-foot">' + foot + '</div>' +
+  '</article>';
+}
+
+function featHTML(m){
+  return '<article class="exp-feat">' +
+    '<span class="ft-tag">编辑精选</span>' +
+    '<div class="ft-top">' + expIcon(m, 'ft-icon') +
+      '<div style="min-width:0"><div class="ft-name">' + m.n + '</div>' +
+      '<div class="ft-sub">' + m.c + ' · ' + m.a + '</div></div>' +
+    '</div>' +
+    '<div class="ft-desc">' + m.d + '</div>' +
+    '<div class="ft-foot">' +
+      '<span class="ft-chip">v' + m.v + '</span>' +
+      '<span class="ft-chip">下载 ' + m.dl + '</span>' +
+      '<span class="ft-chip">' + m.up.slice(5).replace('-', '/') + ' 更新</span>' +
+    '</div>' +
+  '</article>';
+}
+
+function miniHTML(m){
+  return '<article class="exp-mini">' + expIcon(m) +
+    '<div style="min-width:0"><div class="m-name">' + m.n + '</div>' +
+    '<div class="m-cat">' + m.c + ' · 下载 ' + m.dl + '</div></div>' +
+  '</article>';
+}
+
+function renderExplore(tab){
+  if (tab) expTab = tab;
+  var box = document.getElementById('expScroll');
+  if (!box) return;
+
+  var seg = document.getElementById('expSeg');
+  if (seg){
+    Array.prototype.forEach.call(seg.children, function(b){
+      b.classList.toggle('on', b.dataset.exp === expTab);
+    });
+  }
+
+  var q = '';
+  var si = document.getElementById('expSearch');
+  if (si) q = si.value.trim().toLowerCase();
+  var list = DISCOVER.filter(function(m){
+    if (!q) return true;
+    return (m.n + ' ' + m.c + ' ' + m.a).toLowerCase().indexOf(q) >= 0;
+  });
+
+  if (!list.length){
+    box.innerHTML = '<div class="exp-empty">没有找到匹配的模组，换个关键词试试</div>';
+    expCount(0, '');
+    return;
+  }
+
+  if (expTab === 'hot'){
+    list.sort(function(a, b){ return b.hot - a.hot; });
+    var max = list[0].hot || 1;
+    box.innerHTML = '<div class="exp-hotlist">' + list.map(function(m, i){
+      var w = Math.max(8, Math.round(m.hot / max * 100));
+      return '<div class="hot-row">' +
+        '<span class="hot-rank' + (i < 3 ? ' t' + (i + 1) : '') + '">' + (i + 1) + '</span>' +
+        expIcon(m, 'hot-icon') +
+        '<div class="hot-main"><div class="hot-name">' + m.n + '</div>' +
+        '<div class="hot-cat">' + m.c + ' · ' + m.a + '</div></div>' +
+        '<div class="hot-bar"><i style="width:' + w + '%"></i></div>' +
+        '<div class="hot-dl">' + m.dl + '<em>下载</em></div>' +
+      '</div>';
+    }).join('') + '</div>';
+    expCount(list.length, '按热度排序');
+    return;
+  }
+
+  if (expTab === 'new'){
+    list.sort(function(a, b){ return a.up < b.up ? 1 : a.up > b.up ? -1 : 0; });
+    var limit = new Date(list[0].up);
+    limit.setDate(limit.getDate() - 7);
+    box.innerHTML = '<div class="exp-grid">' + list.map(function(m){
+      return cardHTML(m, { date: true, isNew: new Date(m.up) >= limit });
+    }).join('') + '</div>';
+    expCount(list.length, '按更新时间排序');
+    return;
+  }
+
+  list.sort(function(a, b){ return ((a.rec || 99) - (b.rec || 99)) || (b.hot - a.hot); });
+  if (list.length < 3){
+    box.innerHTML = '<div class="exp-grid">' + list.map(function(m){ return cardHTML(m, {}); }).join('') + '</div>';
+    expCount(list.length, '');
+    return;
+  }
+  var html = '<div class="exp-featrow">' + featHTML(list[0]) +
+    '<div class="exp-side">' + list.slice(1, 3).map(miniHTML).join('') + '</div></div>';
+  var rest = list.slice(3);
+  if (rest.length){
+    html += '<div class="exp-sec"><h2>本周精选</h2><span>为你挑选</span></div>' +
+      '<div class="exp-grid">' + rest.map(function(m){ return cardHTML(m, {}); }).join('') + '</div>';
+  }
+  box.innerHTML = html;
+  expCount(list.length, '');
+}
+
+/* 首页问候语 */
+function paintGreet(){
+  var el = document.getElementById('expGreet');
+  if (!el) return;
+  var h = new Date().getHours();
+  var g = h < 6 ? '夜深了' : h < 12 ? '早上好' : h < 18 ? '下午好' : '晚上好';
+  var name = 'admin';
+  try { name = localStorage.getItem('loggedInUser') || 'admin'; } catch (e){}
+  el.textContent = g + '，' + name;
+}
+
+(function(){
+  var seg = document.getElementById('expSeg');
+  if (seg){
+    seg.addEventListener('click', function(e){
+      var b = e.target.closest('button');
+      if (!b || b.dataset.exp === expTab) return;
+      renderExplore(b.dataset.exp);
+      staggerIn(document.querySelectorAll('.exp-feat, .exp-mini, .exp-card, .hot-row'), { delay: 0.02 });
+    });
+  }
+  var si = document.getElementById('expSearch');
+  if (si) si.addEventListener('input', function(){ renderExplore(); });
+})();
 
 /* ========== 动画工具（GSAP 可选，缺失时静默降级） ========== */
 var G = window.gsap || null;
@@ -1975,6 +2321,9 @@ document.getElementById('setPanel').addEventListener('click', function(e){
   var seg = b.parentNode;
   seg.querySelectorAll('button').forEach(function(el){ el.classList.toggle('on', el === b); });
   movePill(seg, true);
+  if (seg.dataset.seg === 'start' && b.dataset.start){
+    try { localStorage.setItem(START_LS, b.dataset.start); } catch (err){}
+  }
   if (G) G.fromTo(b, { scale: 0.94 }, { scale: 1, duration: 0.26, ease: 'back.out(2.6)', clearProps: 'transform' });
 });
 
@@ -2522,7 +2871,7 @@ document.getElementById('usageClear').addEventListener('click', function(){
 var LANG = 'zh';
 var I18N = {
   zh: {
-    'rail.logo':'占位图标','rail.chats':'会话列表','rail.settings':'设置','rail.user':'用户名占位',
+    'rail.logo':'占位图标','rail.chats':'会话','rail.settings':'设置','rail.user':'用户名占位',
     'um.settings':'设置','um.logout':'退出登录','um.switch':'切换语言','um.name':'用户名占位',
     'side.new':'开启新对话',
     'composer.ph':'给 助手 发送消息','composer.tip':'内容由 AI 生成，请仔细甄别',
@@ -2549,7 +2898,7 @@ var I18N = {
     'set.usage.none':'还没有调用记录，发一条消息后这里会出现统计',
     'set.usage.col.model':'模型','set.usage.col.req':'请求','set.usage.col.in':'输入','set.usage.col.out':'输出','set.usage.col.cost':'估算',
     'set.lang':'界面语言','set.lang.d':'切换后立即生效',
-    'set.start':'启动页','set.start.d':'打开网页时默认进入的页面','set.start.chat':'会话','set.start.mod':'Mod 库',
+    'set.start':'启动页','set.start.d':'打开网页时默认进入的页面','set.start.chat':'会话','set.start.exp':'探索','set.start.mod':'Mod 库',
     'set.save':'自动保存','set.save.d':'编辑 Mod 内容时定时写入草稿','set.on':'开','set.off':'关',
     'set.interval':'保存间隔','set.interval.d':'自动保存的触发间隔','set.interval.30':'30 秒','set.interval.60':'1 分钟','set.interval.300':'5 分钟',
     'set.font':'字号','set.font.d':'编辑区与预览区的文字大小','set.font.s':'小','set.font.m':'中','set.font.l':'大',
@@ -2600,7 +2949,7 @@ var I18N = {
     'set.usage.none':'No calls yet — send a message and stats will show up here',
     'set.usage.col.model':'Model','set.usage.col.req':'Req','set.usage.col.in':'In','set.usage.col.out':'Out','set.usage.col.cost':'Est.',
     'set.lang':'Language','set.lang.d':'Applied immediately',
-    'set.start':'Start page','set.start.d':'Page opened by default','set.start.chat':'Chats','set.start.mod':'Mods',
+    'set.start':'Start page','set.start.d':'Page opened by default','set.start.chat':'Chats','set.start.exp':'Explore','set.start.mod':'Mods',
     'set.save':'Auto save','set.save.d':'Write drafts while editing','set.on':'On','set.off':'Off',
     'set.interval':'Save interval','set.interval.d':'How often auto save runs','set.interval.30':'30 sec','set.interval.60':'1 min','set.interval.300':'5 min',
     'set.font':'Font size','set.font.d':'Text size in editor and preview','set.font.s':'S','set.font.m':'M','set.font.l':'L',
@@ -3044,11 +3393,35 @@ sendBtn.addEventListener('click', function(){
   send();
 });
 
+/* ========== 启动页 ========== */
+var START_LS = 'wb.start.v1';
+
+function getStartPref(){
+  try { return localStorage.getItem(START_LS) || 'exp'; } catch (e){ return 'exp'; }
+}
+
+function syncStartSeg(){
+  var seg = document.querySelector('.seg[data-seg="start"]');
+  if (!seg) return;
+  var v = getStartPref();
+  seg.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.start === v); });
+  movePill(seg, false);
+}
+
+function bootStart(){
+  var v = getStartPref();
+  if (v === 'chat') return;            // 会话就是默认布局，无需切换
+  var btn = document.getElementById(v === 'mod' ? 'railApps' : 'railExplore');
+  if (btn) btn.click();
+}
+
 /* ========== 初始化 ========== */
 renderList();
 renderArticle();
 sync();
 applyAvatar(loadAvatar());
+syncStartSeg();
+bootStart();
 </script>
 </body>
 </html>
