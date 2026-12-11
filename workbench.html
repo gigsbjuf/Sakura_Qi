@@ -3656,6 +3656,7 @@ function sync(){
 
 function send(){
   if (chatStreaming) return;
+  PLAIN_FALLBACK = false;
   var text = input.value.trim();
   if (!text && !pending.length) return;
   var s = current();
@@ -3700,24 +3701,107 @@ function chatConfig(){
   }).catch(function(){ return null; });
 }
 
+var PLAIN_FALLBACK = false;
+
+function wCallId(s, mi, wi){
+  return 'call_' + String(s.id).replace(/[^a-zA-Z0-9]/g, '') + '_' + mi + '_' + wi;
+}
+
+/* 容器 → 一次 ask_user_question 调用的参数（与 dsh 的问答工具同构） */
+function widgetQuestion(w, wi){
+  var q = { id: 'q' + wi, header: '', question: '', options: [] };
+  if (w.type === 'options'){
+    q.header = '选择';
+    q.options = w.items.map(function(o){ return { label: o.label, description: o.desc || '' }; });
+  } else if (w.type === 'confirm'){
+    q.header = '确认';
+    q.question = w.title || '';
+    q.options = [{ label: w.ok, description: w.body || '' }, { label: w.cancel, description: '' }];
+  } else if (w.type === 'form'){
+    q.header = '填写';
+    q.question = w.title || '';
+    q.fields = w.fields.map(function(f){ return { name: f.name, label: f.label, type: f.type, options: f.options }; });
+  }
+  return q;
+}
+
+function widgetAnswer(w, st, wi){
+  var a = { id: 'q' + wi };
+  if (w.type === 'form'){ a.values = st.values || {}; return a; }
+  if (w.type === 'options'){
+    a.selected = [w.items[st.picked] ? w.items[st.picked].label : ''];
+    return a;
+  }
+  if (w.type === 'confirm'){ a.selected = [st.act === 'ok' ? w.ok : w.cancel]; return a; }
+  return a;
+}
+
 function buildMessages(s){
   var sys = '你是 Minecraft Mod 开发助手。回答简洁直接，代码与配置要能直接粘贴使用；涉及文件路径时按 Fabric / Forge 常见结构给出。' +
     '\n\n需要用户点选或填参数时，不要用「1. 2. 3. 请回复数字」，而是在正文末尾追加一个 widget 代码块，里面是一个 JSON 对象（或数组）。三种类型：' +
-    '\n```widget\n{"type":"options","items":[{"label":"点选后原样发送的文字","desc":"可选说明"}]}\n```' +
+    '\n```widget\n{"type":"options","items":[{"label":"选项文字","desc":"可选说明"}]}\n```' +
     '\n```widget\n{"type":"confirm","title":"一句话标题","body":"影响说明","ok":"确认按钮文字","cancel":"取消"}\n```' +
     '\n```widget\n{"type":"form","title":"一句话标题","fields":[{"name":"modid","label":"Mod ID","placeholder":"my_mod"},{"name":"loader","label":"加载器","type":"select","options":["Fabric","Forge"]}],"submit":"生成"}\n```' +
-    '\nlabel 就是用户点选后原样发回给你的内容，要能独立成句。选项 2-6 个，表单字段不超过 4 个，一次回复最多用一个容器。' +
-    '\n容器有 60 秒等待上限：用户不回复会自动跳过，所以不要把必须立刻回答的问题塞进容器，普通追问直接用文字。';
+    '\n容器会被渲染成一次 ask_user_question 调用，用户的选择以工具结果返回，你应当接着当前这一步继续，不要重新开场或复述原文。' +
+    '\n选项 2-6 个，表单字段不超过 4 个，一次回复最多用一个容器；容器 60 秒无人回复会被标记为跳过。';
   var out = [{ role: 'system', content: sys }];
-  s.msgs.forEach(function(m){
+  var last = s.msgs.length - 1;
+
+  s.msgs.forEach(function(m, mi){
     if (m.role === 'user'){
       var txt = m.text || '';
       if (m.files && m.files.length){
         txt += (txt ? '\n\n' : '') + '[附件] ' + m.files.map(function(f){ return f.name + '（' + fmtSize(f.size) + '）'; }).join('、');
       }
       if (txt.trim()) out.push({ role: 'user', content: txt });
-    } else if (!m.streaming && m.text){
-      out.push({ role: 'assistant', content: m.text });
+      return;
+    }
+    if (m.streaming || !m.text) return;
+
+    var body = (m.wtext != null) ? m.wtext : m.text;
+    var ws = m.widgets || [];
+    var st = m.wstate || { status: 'idle' };
+    var answered = (st.status === 'done');
+
+    if (!ws.length){
+      out.push({ role: 'assistant', content: body });
+      return;
+    }
+
+    if (PLAIN_FALLBACK){
+      out.push({ role: 'assistant', content: body });
+      if (answered){
+        var ans = ws.map(function(w, wi){ return widgetAnswer(w, st, wi); });
+        out.push({ role: 'user', content: '【容器回答】' + JSON.stringify({ answers: ans }) });
+      } else if (mi < last){
+        out.push({ role: 'user', content: '【容器已跳过】用户没有回答这一组选项。' });
+      }
+      return;
+    }
+
+    var calls = ws.map(function(w, wi){
+      return {
+        id: wCallId(s, mi, wi),
+        type: 'function',
+        function: { name: 'ask_user_question', arguments: JSON.stringify({ questions: [widgetQuestion(w, wi)] }) }
+      };
+    });
+    out.push({ role: 'assistant', content: body, tool_calls: calls });
+
+    if (answered){
+      var ans2 = ws.map(function(w, wi){ return widgetAnswer(w, st, wi); });
+      ws.forEach(function(w, wi){
+        out.push({ role: 'tool', tool_call_id: calls[wi].id, content: JSON.stringify({ answers: [ans2[wi]] }) });
+      });
+    } else if (mi < last || st.status === 'expired' || st.status === 'cancelled'){
+      ws.forEach(function(w, wi){
+        out.push({ role: 'tool', tool_call_id: calls[wi].id, content: JSON.stringify({ answers: [], skipped: true, reason: st.status || 'timeout' }) });
+      });
+    } else {
+      /* 还在等回答：这条调用没有结果，补一个占位避免历史不闭合 */
+      ws.forEach(function(w, wi){
+        out.push({ role: 'tool', tool_call_id: calls[wi].id, content: JSON.stringify({ answers: [], skipped: true, reason: 'pending' }) });
+      });
     }
   });
   return out;
@@ -3812,8 +3896,16 @@ function streamReply(s, msg){
   }).catch(function(err){
     if (err && err.name === 'AbortError'){ msg.stopped = true; return; }
     var m = (err && err.message) || String(err);
+    if (!PLAIN_FALLBACK && /^HTTP 4\d\d/.test(m) && /tool|function/i.test(m)){
+      PLAIN_FALLBACK = true;
+      msg.text = '';
+      msg.retryPending = true;
+      streamReply(s, msg);
+      return;
+    }
     msg.text = (msg.text ? msg.text + '\n\n' : '') + (LANG === 'en' ? 'Request failed: ' : '请求失败：') + m;
   }).then(function(){
+    if (msg.retryPending){ msg.retryPending = false; return; }
     msg.streaming = false;
     if (msg.stopped && !msg.text) msg.text = LANG === 'en' ? 'Stopped.' : '已停止。';
     finalizeWidgets(msg);
@@ -3843,7 +3935,7 @@ sendBtn.addEventListener('click', function(){
   send();
 });
 
-/* ===== 交互容器：点选后留在同一段对话，发送显示出来的文字 ===== */
+/* ===== 交互容器：答案作为这一轮的延续，不新开用户消息 ===== */
 function hostMsg(el){
   var host = el.closest ? el.closest('.msg-ai') : null;
   var sid = host ? host.getAttribute('data-sid') : null;
@@ -3856,10 +3948,13 @@ function hostMsg(el){
   return { s: target, msg: target.msgs[mi], mi: mi };
 }
 
-function sendNow(text){
-  input.value = text;
-  input.dispatchEvent(new Event('input'));
-  send();
+/* 接续当前这一步：只追加一条空的助手消息，不插入用户气泡 */
+function continueTurn(s){
+  var m = { role: 'assistant', text: '', streaming: true };
+  s.msgs.push(m);
+  renderArticle();
+  scrollBottom();
+  streamReply(s, m);
 }
 
 article.addEventListener('click', function(e){
@@ -3870,16 +3965,17 @@ article.addEventListener('click', function(e){
     var hit0 = hostMsg(b);
     if (!hit0 || !hit0.msg) return;
     var st0 = wstateCheck(hit0.msg);
-    if (st0.status === 'expired') return;
+    if (st0.status === 'done' || st0.status === 'expired' || st0.status === 'cancelled') return;
     var box = b.parentNode;
     var idx = Array.prototype.indexOf.call(box.querySelectorAll('.opt-item'), b);
     st0.status = 'done';
     st0.picked = idx;
+    st0.act = 'pick';
     hit0.msg.picked = idx;
     hit0.msg.wstate = st0;
     paintAssistant(hit0.s, hit0.msg);
     saveSess();
-    sendNow(b.getAttribute('data-opt') || b.querySelector('.opt-t').textContent);
+    continueTurn(hit0.s);
     return;
   }
 
@@ -3902,22 +3998,18 @@ article.addEventListener('click', function(e){
   }
 
   if (kind === 'submit'){
-    var vals = {}, lines = [];
+    var vals = {};
     wbox.querySelectorAll('[data-f]').forEach(function(el){
       var v = String(el.value || '').trim();
-      if (!v) return;
-      vals[el.getAttribute('data-f')] = v;
-      var lb = el.closest('.wd-field');
-      var label = lb ? lb.querySelector('span').textContent : el.getAttribute('data-f');
-      lines.push(label + '：' + v);
+      if (v) vals[el.getAttribute('data-f')] = v;
     });
-    if (!lines.length) return;
+    if (!Object.keys(vals).length) return;
     st.status = 'done';
     st.values = vals;
     hit.msg.wstate = st;
     paintAssistant(hit.s, hit.msg);
     saveSess();
-    sendNow(lines.join('\n'));
+    continueTurn(hit.s);
     return;
   }
 
@@ -3927,7 +4019,7 @@ article.addEventListener('click', function(e){
     hit.msg.wstate = st;
     paintAssistant(hit.s, hit.msg);
     saveSess();
-    sendNow(act.textContent.trim());
+    continueTurn(hit.s);
   }
 });
 
