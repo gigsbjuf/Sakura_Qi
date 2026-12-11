@@ -355,6 +355,21 @@
   .opt-box.used .opt-item.picked .opt-t{color:#3f63f5;}
   .opt-box.used .opt-item.picked .opt-arrow{color:#3f63f5;}
 
+  /* 等待回复 / 确认 / 表单 */
+  .wd-box{
+    margin-top:15px;border:1px solid #ebebf3;border-radius:13px;background:#fbfbfd;overflow:hidden;
+  }
+  .wd-box.used{opacity:.45;}
+  .wd-hd{padding:12px 14px 0;font-size:13.5px;font-weight:600;color:#1f1f26;}
+  .wd-bd{padding:5px 14px 0;font-size:13px;color:#5f5f69;line-height:1.6;}
+  .wd-fields{padding:10px 14px 0;display:grid;gap:9px;}
+  .wd-field{display:grid;gap:5px;font-size:12px;color:#8a8a94;}
+  .wd-field input,.wd-field select{width:100%;}
+  .wd-ft{display:flex;gap:8px;justify-content:flex-end;padding:12px 14px;}
+  .wd-wait{padding:9px 2px 0;font-size:11.5px;color:#a0a0a8;}
+  .wd-wait b{font-weight:600;color:#7d92ee;font-variant-numeric:tabular-nums;}
+  .wd-wait.off{color:#b6b6be;}
+
   /* ===== 上下文菜单 ===== */
   .ctx-menu{
     position:fixed;z-index:60;min-width:132px;padding:5px;
@@ -1385,6 +1400,9 @@ function packMsgs(list){
     var o = { role: m.role, text: m.text || '' };
     if (m.files && m.files.length) o.files = m.files.map(function(f){ return { name: f.name, size: f.size, img: f.img, url: '' }; });
     if (m.options && m.options.length) o.options = m.options;
+    if (m.widgets && m.widgets.length) o.widgets = m.widgets;
+    if (m.wtext != null) o.wtext = m.wtext;
+    if (m.wstate) o.wstate = m.wstate;
     if (typeof m.picked === 'number') o.picked = m.picked;
     if (m.stopped) o.stopped = true;
     if (m.hint) o.hint = m.hint;
@@ -1416,6 +1434,9 @@ function loadSess(){
         var o = { role: m.role, text: m.text || '' };
         if (m.files) o.files = m.files;
         if (m.options) o.options = m.options;
+        if (m.widgets) o.widgets = m.widgets;
+        if (m.wtext != null) o.wtext = m.wtext;
+        if (m.wstate) o.wstate = m.wstate;
         if (typeof m.picked === 'number') o.picked = m.picked;
         if (m.stopped) o.stopped = true;
         if (m.hint) o.hint = m.hint;
@@ -1628,7 +1649,9 @@ function escapeHTML(str){
   });
 }
 
-/* ---------- AI 选项：从正文里的 options 代码块解析 ---------- */
+/* ---------- AI 交互容器：options / confirm / form ---------- */
+var WAIT_MS = 60000;
+
 function splitOptions(raw){
   var src = String(raw == null ? '' : raw);
   var i = src.indexOf('```options');
@@ -1654,9 +1677,102 @@ function splitOptions(raw){
   return { text: body.replace(/\s+$/, ''), options: opts };
 }
 
-function optionsHTML(opts, picked){
+function normWidget(w){
+  if (!w) return null;
+  var t = String(w.type || '').toLowerCase();
+  if (t === 'options' || t === 'option'){
+    var items = (w.items || w.options || []).slice(0, 8).map(function(o){
+      if (typeof o === 'string') return { label: o, desc: '' };
+      return { label: String(o.label || o.value || ''), desc: o.desc ? String(o.desc) : '' };
+    }).filter(function(o){ return o.label; });
+    return items.length ? { type: 'options', items: items } : null;
+  }
+  if (t === 'confirm'){
+    return {
+      type: 'confirm',
+      title: String(w.title || w.text || ''),
+      body: String(w.body || w.desc || ''),
+      ok: String(w.ok || '确认'),
+      cancel: String(w.cancel || '取消')
+    };
+  }
+  if (t === 'form'){
+    var fs = (w.fields || []).slice(0, 6).map(function(f){
+      return {
+        name: String(f.name || ''),
+        label: String(f.label || f.name || ''),
+        type: f.type === 'select' ? 'select' : 'text',
+        options: (f.options || []).map(String),
+        value: String(f.value || ''),
+        placeholder: String(f.placeholder || '')
+      };
+    }).filter(function(f){ return f.name; });
+    return fs.length ? { type: 'form', title: String(w.title || ''), fields: fs, submit: String(w.submit || '提交') } : null;
+  }
+  return null;
+}
+
+function parseReply(raw){
+  var src = String(raw == null ? '' : raw);
+  var i = src.indexOf('```widget');
+  if (i >= 0){
+    var body = src.slice(0, i);
+    var rest = src.slice(i + 9);
+    var j = rest.indexOf('```');
+    var json = (j >= 0 ? rest.slice(0, j) : rest).trim();
+    var arr = null;
+    try { arr = JSON.parse(json); } catch (e){ arr = null; }
+    if (arr){
+      var list = (Array.isArray(arr) ? arr : [arr]).slice(0, 4).map(normWidget).filter(function(x){ return x; });
+      if (list.length) return { text: body.replace(/\s+$/, ''), widgets: list };
+    }
+  }
+  var o = splitOptions(src);
+  if (o.options) return { text: o.text, widgets: [{ type: 'options', items: o.options }] };
+  return { text: src, widgets: null };
+}
+
+function wstateOf(m){
+  if (!m.wstate) m.wstate = { status: 'idle', values: {} };
+  return m.wstate;
+}
+function wstateCheck(m){
+  var st = wstateOf(m);
+  if (st.status === 'wait' && st.deadline && Date.now() >= st.deadline) st.status = 'expired';
+  return st;
+}
+/* 流式结束：把容器解析结果落在消息上，并开始 60 秒心跳 */
+function finalizeWidgets(msg){
+  var p = parseReply(msg.text || '');
+  msg.wtext = p.text;
+  msg.widgets = p.widgets || null;
+  if (!msg.widgets) return;
+  var st = msg.wstate || { status: 'wait', values: {} };
+  if (st.status !== 'done' && st.status !== 'cancelled') st.status = 'wait';
+  if (!st.deadline) st.deadline = Date.now() + WAIT_MS;
+  msg.wstate = st;
+}
+function waitHTML(st){  if (st.status === 'wait') return '<div class="wd-wait">等待回复 <b data-left>' + Math.max(0, Math.ceil((st.deadline - Date.now()) / 1000)) + '</b> 秒后自动跳过</div>';
+  if (st.status === 'expired') return '<div class="wd-wait off">已跳过 · 等待超时</div>';
+  if (st.status === 'cancelled') return '<div class="wd-wait off">已取消</div>';
+  return '';
+}
+
+function widgetsHTML(m){
+  var st = wstateCheck(m);
+  var dead = (st.status === 'expired' || st.status === 'done' || st.status === 'cancelled');
+  var html = '';
+  (m.widgets || []).forEach(function(w){
+    if (w.type === 'options') html += optionsHTML(w.items, dead ? st.picked : -1, dead);
+    else if (w.type === 'confirm') html += confirmHTML(w, dead);
+    else if (w.type === 'form') html += formHTML(w, st, dead);
+  });
+  return html + waitHTML(st);
+}
+
+function optionsHTML(opts, picked, forceUsed){
   var arrow = '<svg class="opt-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
-  var used = (picked !== undefined && picked !== null && picked >= 0);
+  var used = forceUsed || (picked !== undefined && picked !== null && picked >= 0);
   return '<div class="opt-box' + (used ? ' used' : '') + '">' + opts.map(function(o, i){
     var send = o.label || o.value;
     return '<button class="opt-item' + (used && i === picked ? ' picked' : '') + '" data-opt="' + escapeHTML(send) + '">' +
@@ -1666,6 +1782,36 @@ function optionsHTML(opts, picked){
       '</span>' + arrow +
     '</button>';
   }).join('') + '</div>';
+}
+
+function confirmHTML(w, dead){
+  return '<div class="wd-box' + (dead ? ' used' : '') + '">' +
+    (w.title ? '<div class="wd-hd">' + escapeHTML(w.title) + '</div>' : '') +
+    (w.body ? '<div class="wd-bd">' + escapeHTML(w.body) + '</div>' : '') +
+    '<div class="wd-ft">' +
+      '<button class="acc-btn" data-act="cancel"' + (dead ? ' disabled' : '') + '>' + escapeHTML(w.cancel) + '</button>' +
+      '<button class="acc-btn primary" data-act="ok"' + (dead ? ' disabled' : '') + '>' + escapeHTML(w.ok) + '</button>' +
+    '</div></div>';
+}
+
+function formHTML(w, st, dead){
+  var vals = (st && st.values) || {};
+  var fields = (w.fields || []).map(function(f){
+    var v = vals[f.name] != null ? vals[f.name] : f.value;
+    if (f.type === 'select'){
+      return '<label class="wd-field"><span>' + escapeHTML(f.label) + '</span>' +
+        '<select class="set-select" data-f="' + escapeHTML(f.name) + '"' + (dead ? ' disabled' : '') + '>' +
+          (f.options || []).map(function(o){ return '<option' + (o === v ? ' selected' : '') + '>' + escapeHTML(o) + '</option>'; }).join('') +
+        '</select></label>';
+    }
+    return '<label class="wd-field"><span>' + escapeHTML(f.label) + '</span>' +
+      '<input class="set-input" data-f="' + escapeHTML(f.name) + '" value="' + escapeHTML(v || '') + '" placeholder="' + escapeHTML(f.placeholder) + '"' + (dead ? ' disabled' : '') + '></label>';
+  }).join('');
+  return '<div class="wd-box' + (dead ? ' used' : '') + '">' +
+    (w.title ? '<div class="wd-hd">' + escapeHTML(w.title) + '</div>' : '') +
+    '<div class="wd-fields">' + fields + '</div>' +
+    '<div class="wd-ft"><button class="acc-btn primary" data-act="submit"' + (dead ? ' disabled' : '') + '>' + escapeHTML(w.submit) + '</button></div>' +
+  '</div>';
 }
 
 /* 兜底：模型只用「1. 2. 3. 选一个数字」时，把清单转成选项 */
@@ -1701,24 +1847,42 @@ function parseNumbered(text){
   };
 }
 
-/* 一条助手消息的完整 HTML：正文 + 光标 + 选项 */
+/* 一条助手消息的完整 HTML：正文 + 光标 + 交互容器 */
 function assistantInner(m){
   var raw = m.text || '';
-  var own = (m.options && m.options.length) ? m.options : null;
-  var parsed = splitOptions(raw);
-  var body = own ? raw : parsed.text;
-  var opts = own || parsed.options;
-  if (!opts && !m.streaming){
+  var widgets = m.widgets || null;
+  var body = raw;
+
+  if (!widgets && m.options && m.options.length){
+    widgets = [{ type: 'options', items: m.options }];
+    body = m.wtext != null ? m.wtext : raw;
+  }
+  if (!widgets){
+    var p = parseReply(raw);
+    body = p.text;
+    widgets = p.widgets;
+    if (!m.streaming){
+      m.widgets = widgets || null;
+      m.wtext = p.text;
+    }
+  } else if (m.wtext != null){
+    body = m.wtext;
+  }
+
+  if (!widgets && !m.streaming){
     var numbered = parseNumbered(body);
     if (numbered){
       body = numbered.text;
-      opts = numbered.options;
+      widgets = [{ type: 'options', items: numbered.options }];
+      m.widgets = widgets;
+      m.wtext = body;
     }
   }
+
   var html = body ? mdToHTML(body) : '';
   if (m.streaming) html += '<span class="msg-caret"></span>';
   if (!html && !m.streaming) html = m.hint ? '<span class="msg-hint">' + escapeHTML(m.hint) + '</span>' : '';
-  if (!m.streaming && opts && opts.length) html += optionsHTML(opts, m.picked);
+  if (!m.streaming && widgets && widgets.length) html += widgetsHTML(m);
   return html;
 }
 
@@ -3502,6 +3666,7 @@ function send(){
     renderList();
   }
   var files = pending.map(function(p){ return { name: p.name, size: p.size, img: p.img, url: p.url }; });
+  s.msgs.forEach(function(m){ if (m.wstate && m.wstate.status === 'wait') m.wstate.status = 'expired'; });
   s.msgs.push({ role: 'user', text: text, files: files });
   var msg = { role: 'assistant', text: '', streaming: true };
   s.msgs.push(msg);
@@ -3537,9 +3702,12 @@ function chatConfig(){
 
 function buildMessages(s){
   var sys = '你是 Minecraft Mod 开发助手。回答简洁直接，代码与配置要能直接粘贴使用；涉及文件路径时按 Fabric / Forge 常见结构给出。' +
-    '\n\n当你要让用户在多个方案中选一个时，不要用「1. 2. 3. 请回复数字」的写法，而要把这些方案放进一个 options 代码块，正文只用一句话引出。格式：' +
-    '\n```options\n[{"label":"点选后要发送的文字","desc":"可选的一行说明"}]\n```' +
-    '\nlabel 就是用户点选后原样发回给你的内容，要能独立成句、自己看得懂；选项 2-6 个，不要再用数字列表重复一遍。';
+    '\n\n需要用户点选或填参数时，不要用「1. 2. 3. 请回复数字」，而是在正文末尾追加一个 widget 代码块，里面是一个 JSON 对象（或数组）。三种类型：' +
+    '\n```widget\n{"type":"options","items":[{"label":"点选后原样发送的文字","desc":"可选说明"}]}\n```' +
+    '\n```widget\n{"type":"confirm","title":"一句话标题","body":"影响说明","ok":"确认按钮文字","cancel":"取消"}\n```' +
+    '\n```widget\n{"type":"form","title":"一句话标题","fields":[{"name":"modid","label":"Mod ID","placeholder":"my_mod"},{"name":"loader","label":"加载器","type":"select","options":["Fabric","Forge"]}],"submit":"生成"}\n```' +
+    '\nlabel 就是用户点选后原样发回给你的内容，要能独立成句。选项 2-6 个，表单字段不超过 4 个，一次回复最多用一个容器。' +
+    '\n容器有 60 秒等待上限：用户不回复会自动跳过，所以不要把必须立刻回答的问题塞进容器，普通追问直接用文字。';
   var out = [{ role: 'system', content: sys }];
   s.msgs.forEach(function(m){
     if (m.role === 'user'){
@@ -3648,6 +3816,7 @@ function streamReply(s, msg){
   }).then(function(){
     msg.streaming = false;
     if (msg.stopped && !msg.text) msg.text = LANG === 'en' ? 'Stopped.' : '已停止。';
+    finalizeWidgets(msg);
     paintAssistant(s, msg);
     scrollBottom();
     if (cfgModel && msg.text && !msg.stopped){
@@ -3674,31 +3843,116 @@ sendBtn.addEventListener('click', function(){
   send();
 });
 
-/* 点选 AI 选项：留在当前这段对话里，把选项原文发出去 */
-article.addEventListener('click', function(e){
-  var b = e.target.closest ? e.target.closest('.opt-item') : null;
-  if (!b || chatStreaming) return;
-  var host = b.closest('.msg-ai');
+/* ===== 交互容器：点选后留在同一段对话，发送显示出来的文字 ===== */
+function hostMsg(el){
+  var host = el.closest ? el.closest('.msg-ai') : null;
   var sid = host ? host.getAttribute('data-sid') : null;
   var mi = host ? Number(host.getAttribute('data-mi')) : -1;
-  var box = b.parentNode;
-  var idx = Array.prototype.indexOf.call(box.querySelectorAll('.opt-item'), b);
-  var txt = b.getAttribute('data-opt') || b.querySelector('.opt-t').textContent;
-
   var target = null;
   sessions.forEach(function(x){ if (x.id === sid) target = x; });
   if (!target) target = current();
-  if (target){
-    if (target.id !== activeId){ activeId = target.id; renderList(); }
-    var msg = target.msgs[mi];
-    if (msg && msg.role === 'assistant') msg.picked = idx;
-    saveSess();
-  }
+  if (!target) return null;
+  if (target.id !== activeId){ activeId = target.id; renderList(); }
+  return { s: target, msg: target.msgs[mi], mi: mi };
+}
 
-  input.value = txt;
+function sendNow(text){
+  input.value = text;
   input.dispatchEvent(new Event('input'));
   send();
+}
+
+article.addEventListener('click', function(e){
+  if (chatStreaming) return;
+
+  var b = e.target.closest ? e.target.closest('.opt-item') : null;
+  if (b){
+    var hit0 = hostMsg(b);
+    if (!hit0 || !hit0.msg) return;
+    var st0 = wstateCheck(hit0.msg);
+    if (st0.status === 'expired') return;
+    var box = b.parentNode;
+    var idx = Array.prototype.indexOf.call(box.querySelectorAll('.opt-item'), b);
+    st0.status = 'done';
+    st0.picked = idx;
+    hit0.msg.picked = idx;
+    hit0.msg.wstate = st0;
+    paintAssistant(hit0.s, hit0.msg);
+    saveSess();
+    sendNow(b.getAttribute('data-opt') || b.querySelector('.opt-t').textContent);
+    return;
+  }
+
+  var act = e.target.closest ? e.target.closest('[data-act]') : null;
+  if (!act) return;
+  var wbox = act.closest('.wd-box');
+  if (!wbox) return;
+  var hit = hostMsg(act);
+  if (!hit || !hit.msg) return;
+  var st = wstateCheck(hit.msg);
+  if (st.status === 'expired' || st.status === 'done' || st.status === 'cancelled') return;
+
+  var kind = act.getAttribute('data-act');
+  if (kind === 'cancel'){
+    st.status = 'cancelled';
+    hit.msg.wstate = st;
+    paintAssistant(hit.s, hit.msg);
+    saveSess();
+    return;
+  }
+
+  if (kind === 'submit'){
+    var vals = {}, lines = [];
+    wbox.querySelectorAll('[data-f]').forEach(function(el){
+      var v = String(el.value || '').trim();
+      if (!v) return;
+      vals[el.getAttribute('data-f')] = v;
+      var lb = el.closest('.wd-field');
+      var label = lb ? lb.querySelector('span').textContent : el.getAttribute('data-f');
+      lines.push(label + '：' + v);
+    });
+    if (!lines.length) return;
+    st.status = 'done';
+    st.values = vals;
+    hit.msg.wstate = st;
+    paintAssistant(hit.s, hit.msg);
+    saveSess();
+    sendNow(lines.join('\n'));
+    return;
+  }
+
+  if (kind === 'ok'){
+    st.status = 'done';
+    st.act = 'ok';
+    hit.msg.wstate = st;
+    paintAssistant(hit.s, hit.msg);
+    saveSess();
+    sendNow(act.textContent.trim());
+  }
 });
+
+/* 心跳：每秒刷新倒计时，60 秒无回复即自动跳过 */
+setInterval(function(){
+  var now = Date.now(), dirty = false;
+  sessions.forEach(function(s){
+    s.msgs.forEach(function(m, mi){
+      var st = m.wstate;
+      if (!st || st.status !== 'wait' || !st.deadline) return;
+      if (now >= st.deadline){
+        st.status = 'expired';
+        dirty = true;
+        if (s.id === activeId){
+          var el = article.querySelector('.msg-ai[data-mi="' + mi + '"]');
+          if (el) el.innerHTML = assistantInner(m);
+        }
+      } else if (s.id === activeId){
+        var left = article.querySelector('.msg-ai[data-mi="' + mi + '"] [data-left]');
+        if (left) left.textContent = Math.max(0, Math.ceil((st.deadline - now) / 1000));
+      }
+    });
+  });
+  if (dirty) saveSess();
+}, 1000);
 
 /* ========== 启动页 ========== */
 var START_LS = 'wb.start.v1';
