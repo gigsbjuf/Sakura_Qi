@@ -391,6 +391,8 @@
   /* 审批 */
   .wd-box.approve .wd-ft{padding-top:10px;}
   .wd-box[data-used] .acc-btn{pointer-events:none;}
+  .wd-box.approve[data-used]{opacity:.55;}
+  .wd-box.approve[data-used] .wd-ft{display:none;}
   /* 待办清单 */
   .td-cnt{margin-left:8px;font-weight:500;font-size:11.5px;color:#9a9aa4;font-variant-numeric:tabular-nums;}
   .td-list{padding:8px 14px 12px;display:grid;gap:7px;}
@@ -424,6 +426,42 @@
     margin:6px auto 14px;width:max-content;padding:5px 12px;border-radius:999px;
     background:#f2f2f6;color:#8a8a94;font-size:11.5px;
   }
+  .step-hint{
+    margin:0 0 6px;font-size:11px;color:#a6a6b0;letter-spacing:.04em;
+  }
+  /* 本地工具调用行 */
+  .tool-box{
+    margin:2px 0 10px;display:grid;gap:4px;
+  }
+  .tool-row{
+    display:flex;align-items:center;gap:8px;padding:5px 9px;border-radius:8px;
+    background:#f7f7fb;font-size:12px;color:#5f5f69;min-width:0;
+  }
+  .tool-row .tr-ic{
+    flex:none;width:7px;height:7px;border-radius:50%;background:#c6c6d2;
+  }
+  .tool-row.run .tr-ic{background:#7d92ee;box-shadow:0 0 0 3px #e8edff;}
+  .tool-row.ok .tr-ic{background:#5ac07a;}
+  .tool-row.bad .tr-ic{background:#e5716f;}
+  .tool-row .tr-name{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:#3c3c46;}
+  .tool-row .tr-arg{color:#8a8a94;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+  .tool-row .tr-st{margin-left:auto;flex:none;color:#9a9aa4;font-size:11px;}
+  .tool-row.bad .tr-st{color:#d3554f;}
+  /* 危险指令拦截块 */
+  .risk-box{
+    margin:0 0 10px;padding:10px 12px;border:1px solid #f3d3d1;border-radius:10px;background:#fdf4f3;
+  }
+  .risk-hd{font-size:12.5px;font-weight:600;color:#c2504b;}
+  .risk-list{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;}
+  .risk-tag{
+    padding:2px 8px;border-radius:999px;background:#fbe4e2;color:#b8493f;font-size:11px;
+  }
+  .risk-ft{margin-top:9px;display:flex;gap:8px;justify-content:flex-end;}
+  .acc-btn.danger{border-color:#e9b4b0;color:#c2504b;}
+  .acc-btn.danger:hover{background:#fdf0ef;}
+  .wd-box.approve.risky{border-color:#f0c6c2;background:#fdf6f5;}
+  .wd-box.approve.risky .wd-hd{color:#c2504b;}
+  .wd-box.approve.risky .risk-list{padding:8px 14px 0;}
   .wd-wait{padding:9px 2px 0;font-size:11.5px;color:#a0a0a8;}
   .wd-wait b{font-weight:600;color:#7d92ee;font-variant-numeric:tabular-nums;}
   .wd-wait.off{color:#b6b6be;}
@@ -1461,6 +1499,17 @@ function packMsgs(list){
     if (m.widgets && m.widgets.length) o.widgets = m.widgets;
     if (m.wtext != null) o.wtext = m.wtext;
     if (m.wstate) o.wstate = m.wstate;
+    if (m.native) o.native = true;
+    if (m.step) o.step = m.step;
+    if (m.calls && m.calls.length){
+      o.calls = m.calls.map(function(c){
+        return {
+          id: c.id, name: c.name, args: c.args,
+          wi: c.wi,
+          result: c.result ? String(c.result).slice(0, 4000) : c.result
+        };
+      });
+    }
     if (typeof m.picked === 'number') o.picked = m.picked;
     if (m.stopped) o.stopped = true;
     if (m.hint) o.hint = m.hint;
@@ -1495,6 +1544,9 @@ function loadSess(){
         if (m.widgets) o.widgets = m.widgets;
         if (m.wtext != null) o.wtext = m.wtext;
         if (m.wstate) o.wstate = m.wstate;
+        if (m.native) o.native = true;
+        if (m.step) o.step = m.step;
+        if (m.calls) o.calls = m.calls;
         if (typeof m.picked === 'number') o.picked = m.picked;
         if (m.stopped) o.stopped = true;
         if (m.hint) o.hint = m.hint;
@@ -1875,19 +1927,171 @@ function allowAdd(scope){
   try { localStorage.setItem(ALLOW_LS, JSON.stringify(r)); } catch (e){}
 }
 
+/* 原生 function calling：把流里收到的 tool_calls 转成调用清单，问答类再转容器 */
+function applyNativeCalls(msg){
+  if (!msg.tc || !msg.tc.length) return false;
+  var calls = [], ws = [];
+  msg.tc.forEach(function(c){
+    if (!c || !c.name) return;
+    var call = { id: c.id || ('call_' + Date.now() + '_' + calls.length), name: c.name, args: c.args || '{}' };
+    if (c.name === 'ask_user_question'){
+      var o = {};
+      try { o = JSON.parse(call.args); } catch (e){ o = {}; }
+      var w = normWidget({ type: 'ask', questions: o.questions || [] });
+      if (!w) return;
+      call.wi = ws.length;
+      ws.push(w);
+    } else if (c.name === 'run_cmd'){
+      var ra = safeJSON(call.args);
+      var aw = {
+        type: 'approve',
+        title: '运行命令',
+        body: String(ra.cmd || '') + (ra.cwd ? '   （cwd: ' + ra.cwd + '）' : ''),
+        scope: 'run:' + String(ra.cmd || ''),
+        allow: '允许一次',
+        always: '总是允许',
+        deny: '拒绝',
+        noAlways: true,
+        callId: call.id
+      };
+      call.wi = ws.length;
+      ws.push(aw);
+    }
+    calls.push(call);
+  });
+  if (!calls.length) return false;
+  msg.calls = calls;
+  msg.wtext = msg.text || '';
+  msg.widgets = ws.length ? ws : null;
+  msg.native = true;
+  return true;
+}
+
+/* 本地工具（只读写 workspace）通过 server 的 /__tool 执行 */
+var TOOL_DEFS = [
+  { type: 'function', function: { name: 'ask_user_question', description: 'Ask the user a concise question when you need a choice or missing information.', parameters: { type: 'object', properties: { questions: { type: 'array', items: { type: 'object' } } }, required: ['questions'] } } },
+  { type: 'function', function: { name: 'fs_list', description: 'List files in the workspace sandbox.', parameters: { type: 'object', properties: { path: { type: 'string' } } } } },
+  { type: 'function', function: { name: 'fs_read', description: 'Read a UTF-8 text file in the workspace sandbox.', parameters: { type: 'object', properties: { path: { type: 'string' } }, required: ['path'] } } },
+  { type: 'function', function: { name: 'fs_write', description: 'Write a UTF-8 text file in the workspace sandbox (creates folders).', parameters: { type: 'object', properties: { path: { type: 'string' }, content: { type: 'string' } }, required: ['path', 'content'] } } },
+  { type: 'function', function: { name: 'fs_mkdir', description: 'Create a folder in the workspace sandbox.', parameters: { type: 'object', properties: { path: { type: 'string' } }, required: ['path'] } } },
+  { type: 'function', function: { name: 'run_cmd', description: 'Run a shell command inside the workspace sandbox. The user must approve each command in the UI before it runs.', parameters: { type: 'object', properties: { cmd: { type: 'string' }, cwd: { type: 'string' } }, required: ['cmd'] } } }
+];
+
+function safeJSON(s){
+  try { return JSON.parse(s || '{}'); } catch (e){ return {}; }
+}
+
+/* 用户在审批容器上点「允许」后才真正执行命令 */
+function runCall(s, msg, callId, val, force){
+  var c = (msg.calls || []).filter(function(x){ return x.id === callId; })[0];
+  if (!c) return false;
+  var a = safeJSON(c.args);
+  function finish(){
+    c.pending = false;
+    saveSess();
+    paintAssistant(s, msg);
+    if (c.blocked && !force) return;
+    var others = (msg.calls || []).filter(function(x){ return x.id !== callId && x.name === 'run_cmd' && x.result == null && !x.blocked; });
+    if (others.length) return;
+    setTimeout(function(){
+      if (s.msgs[s.msgs.length - 1] === msg) continueTurn(s);
+    }, 260);
+  }
+  if (val === 'deny'){
+    c.result = JSON.stringify({ ok: false, denied: true, error: '用户拒绝执行该命令' });
+    finish();
+    return true;
+  }
+  c.pending = true;
+  c.blocked = null;
+  paintAssistant(s, msg);
+  fetch('/__tool', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'run_cmd', args: { cmd: a.cmd || '', cwd: a.cwd || '', force: !!force } })
+  }).then(function(r){ return r.json(); })
+    .then(function(j){
+      c.result = JSON.stringify(j);
+      if (j && j.blocked) c.blocked = j.risks || ['危险指令'];
+    })
+    .catch(function(e){ c.result = JSON.stringify({ ok: false, error: String((e && e.message) || e) }); })
+    .then(finish);
+  return true;
+}
+
+function runNativeTools(s, msg){
+  if (!msg.calls) return;
+  var locals = msg.calls.filter(function(c){
+    return c.name !== 'ask_user_question' && c.name !== 'run_cmd' && c.result == null;
+  });
+  /* 命令先做一次干扫：把风险标签提前放进审批块，用户一次点击就能决定取消还是执行 */
+  var dry = msg.calls.filter(function(c){ return c.name === 'run_cmd' && c.result == null; });
+  var jobs = locals.map(function(c){
+    c.pending = true;
+    return fetch('/__tool', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: c.name, args: safeJSON(c.args) })
+    }).then(function(r){ return r.json(); })
+      .then(function(j){ c.result = JSON.stringify(j); })
+      .catch(function(e){ c.result = JSON.stringify({ ok: false, error: String((e && e.message) || e) }); })
+      .then(function(){ c.pending = false; });
+  }).concat(dry.map(function(c){
+    var a = safeJSON(c.args);
+    return fetch('/__tool', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'run_cmd', args: { cmd: a.cmd || '', cwd: a.cwd || '', dry: true } })
+    }).then(function(r){ return r.json(); })
+      .then(function(j){
+        if (j && j.risks && j.risks.length){
+          var w = (msg.widgets || [])[c.wi];
+          if (w){ w.risks = j.risks; w.allow = '执行'; w.deny = '取消'; }
+        }
+      }).catch(function(){});
+  }));
+  if (!jobs.length) return;
+  paintAssistant(s, msg);
+  Promise.all(jobs).then(function(){
+    saveSess();
+    paintAssistant(s, msg);
+    var asks = (msg.widgets || []).some(function(w){ return !displayOnly(w); });
+    if (asks) return;
+    setTimeout(function(){
+      if (s.msgs[s.msgs.length - 1] === msg) continueTurn(s);
+    }, 260);
+  });
+}
+
+/* 本轮进行到第几步：一条用户消息之后出现过几条助手消息 */
+function stepOf(s, msg){
+  var n = 0, i = s.msgs.indexOf(msg);
+  for (var k = i; k >= 0; k--){
+    if (s.msgs[k].role === 'user') break;
+    n++;
+  }
+  return n;
+}
+
 /* 流式结束：把容器解析结果落在消息上，并开始 60 秒心跳 */
-function finalizeWidgets(msg){
-  var p = parseReply(msg.text || '');
-  msg.wtext = p.text;
-  msg.widgets = p.widgets || null;
-  if (!msg.widgets) return;
+function finalizeWidgets(msg, s){
+  if (!msg.native){
+    var p = parseReply(msg.text || '');
+    msg.wtext = p.text;
+    msg.widgets = p.widgets || null;
+  }
+  if (!msg.widgets){
+    if (msg.native) msg.step = s ? stepOf(s, msg) : 1;
+    return;
+  }
+  msg.step = s ? stepOf(s, msg) : 1;
   var askable = msg.widgets.some(function(w){ return !displayOnly(w); });
   if (!askable) return;
   var st = msg.wstate || { status: 'wait', values: {} };
   if (st.status !== 'done' && st.status !== 'cancelled') st.status = 'wait';
   if (!st.deadline) st.deadline = Date.now() + WAIT_MS;
   var rules = allowRules();
-  var autoW = msg.widgets.filter(function(w){ return w.type === 'approve' && w.scope && rules[w.scope]; })[0];
+  var autoW = msg.widgets.filter(function(w){ return w.type === 'approve' && w.scope && !w.noAlways && rules[w.scope]; })[0];
   if (autoW){
     st.status = 'done';
     st.act = 'allow';
@@ -1899,6 +2103,48 @@ function waitHTML(st){  if (st.status === 'wait') return '<div class="wd-wait">�
   if (st.status === 'expired') return '<div class="wd-wait off">已跳过 · 等待超时</div>';
   if (st.status === 'cancelled') return '<div class="wd-wait off">已取消</div>';
   return '';
+}
+
+/* 本地工具调用行：名称 + 关键参数 + 状态 */
+function callsHTML(m){
+  var cs = (m.calls || []).filter(function(c){ return c.name !== 'ask_user_question'; });
+  if (!cs.length) return '';
+  var rows = cs.map(function(c){
+    var a = safeJSON(c.args);
+    var arg = c.name === 'run_cmd' ? (a.cmd || '') : (a.path || a.name || '');
+    var info = '', cls = 'run';
+    if (c.pending) info = '运行中';
+    else if (c.result){
+      var r = (c.result && typeof c.result === 'object') ? c.result : safeJSON(c.result);
+      if (r.denied){ cls = 'bad'; info = '已拒绝'; }
+      else if (r.code != null){
+        cls = r.code === 0 ? 'ok' : 'bad';
+        info = 'exit ' + r.code + (r.ms ? ' · ' + r.ms + 'ms' : '');
+      } else if (r.ok){
+        cls = 'ok';
+        info = r.bytes != null ? (r.bytes + ' B') : (r.items ? (r.items.length + ' 项') : '完成');
+      } else { cls = 'bad'; info = r.error || '失败'; }
+    } else info = '待批准';
+    return '<div class="tool-row ' + cls + '">' +
+      '<span class="tr-ic"></span>' +
+      '<span class="tr-name">' + escapeHTML(c.name) + '</span>' +
+      (arg ? '<span class="tr-arg">' + escapeHTML(arg) + '</span>' : '') +
+      '<span class="tr-st">' + escapeHTML(String(info)) + '</span>' +
+    '</div>';
+  }).join('');
+  var html = '<div class="tool-box">' + rows + '</div>';
+  cs.forEach(function(c){
+    if (!c.blocked) return;
+    html += '<div class="risk-box">' +
+      '<div class="risk-hd">检测到危险指令，已拦截</div>' +
+      '<div class="risk-list">' + (c.blocked || []).map(function(x){ return '<span class="risk-tag">' + escapeHTML(x) + '</span>'; }).join('') + '</div>' +
+      '<div class="risk-ft">' +
+        '<button class="acc-btn" data-act="dropforce" data-call="' + escapeHTML(c.id) + '">放弃执行</button>' +
+        '<button class="acc-btn danger" data-act="force" data-call="' + escapeHTML(c.id) + '">仍要执行</button>' +
+      '</div>' +
+    '</div>';
+  });
+  return html;
 }
 
 function widgetsHTML(m){
@@ -1996,17 +2242,20 @@ function askHTML(w, st, dead){
   '</div>';
 }
 
-/* 审批：允许一次 / 总是允许 / 拒绝（always 会记住规则） */
+/* 审批：允许一次 / 总是允许 / 拒绝（always 会记住规则）；带 risks 时改成取消 / 执行 */
 function approveHTML(w, st, dead, wi){
   var act = st.act || '';
-  var cls = function(k){ return 'acc-btn' + ((act === k || (!act && k === 'allow')) ? ' primary' : ''); };
-  return '<div class="wd-box approve" data-wi="' + (wi || 0) + '"' + (dead ? ' data-used="1"' : '') + '>' +
-    (w.title ? '<div class="wd-hd">' + escapeHTML(w.title) + '</div>' : '') +
+  var risky = !!(w.risks && w.risks.length);
+  var cls = function(k){ return 'acc-btn' + (act === k || (!act && k === 'allow') ? (risky && k === 'allow' ? ' danger' : ' primary') : ''); };
+  var tags = risky ? '<div class="risk-list">' + w.risks.map(function(x){ return '<span class="risk-tag">' + escapeHTML(x) + '</span>'; }).join('') + '</div>' : '';
+  return '<div class="wd-box approve' + (risky ? ' risky' : '') + '" data-wi="' + (wi || 0) + '"' + (dead ? ' data-used="1"' : '') + '>' +
+    (w.title ? '<div class="wd-hd">' + (risky ? '危险命令 · ' : '') + escapeHTML(w.title) + '</div>' : '') +
     (w.body ? '<div class="wd-bd">' + escapeHTML(w.body) + '</div>' : '') +
+    tags +
     (st.auto ? '<div class="wd-wait">已按「总是允许」规则自动通过</div>' : '') +
     '<div class="wd-ft">' +
       '<button class="' + cls('deny') + '" data-act="approve" data-val="deny"' + (dead ? ' disabled' : '') + '>' + escapeHTML(w.deny) + '</button>' +
-      '<button class="' + cls('always') + '" data-act="approve" data-val="always"' + (dead ? ' disabled' : '') + '>' + escapeHTML(w.always) + '</button>' +
+      (w.noAlways ? '' : '<button class="' + cls('always') + '" data-act="approve" data-val="always"' + (dead ? ' disabled' : '') + '>' + escapeHTML(w.always) + '</button>') +
       '<button class="' + cls('allow') + '" data-act="approve" data-val="allow"' + (dead ? ' disabled' : '') + '>' + escapeHTML(w.allow) + '</button>' +
     '</div>' +
   '</div>';
@@ -2015,9 +2264,14 @@ function approveHTML(w, st, dead, wi){
 /* 待办清单：只展示进度 */
 function todoHTML(w){
   var rows = w.items.map(function(it){
-    return '<div class="td-row ' + it.s + '"><span class="td-dot"></span><span class="td-t">' + escapeHTML(it.t) + '</span></div>';
+    var s0 = String(it.s || it.status || 'pending').toLowerCase();
+    if (s0 === 'done' || s0 === 'completed') s0 = 'done';
+    else if (s0 === 'doing' || s0 === 'active' || s0 === 'in_progress') s0 = 'doing';
+    else s0 = 'pending';
+    var t0 = it.t || it.text || it.title || '';
+    return '<div class="td-row ' + s0 + '"><span class="td-dot"></span><span class="td-t">' + escapeHTML(t0) + '</span></div>';
   }).join('');
-  var done = w.items.filter(function(it){ return it.s === 'done'; }).length;
+  var done = w.items.filter(function(it){ var s1 = String(it.s || it.status || '').toLowerCase(); return s1 === 'done' || s1 === 'completed'; }).length;
   return '<div class="wd-box todo">' +
     '<div class="wd-hd">' + escapeHTML(w.title || '待办') + '<span class="td-cnt">' + done + '/' + w.items.length + '</span></div>' +
     '<div class="td-list">' + rows + '</div>' +
@@ -2109,7 +2363,7 @@ function assistantInner(m){
     }
   }
 
-  var html = body ? mdToHTML(body) : '';
+  var html = (m.step > 1 ? '<div class="step-hint">第 ' + m.step + ' 步</div>' : '') + (m.calls ? callsHTML(m) : '') + (body ? mdToHTML(body) : '');
   if (m.streaming) html += '<span class="msg-caret"></span>';
   if (!html && !m.streaming) html = m.hint ? '<span class="msg-hint">' + escapeHTML(m.hint) + '</span>' : '';
   if (!m.streaming && widgets && widgets.length) html += widgetsHTML(m);
@@ -3897,6 +4151,7 @@ function send(){
     renderList();
   }
   var files = pending.map(function(p){ return { name: p.name, size: p.size, img: p.img, url: p.url }; });
+  s.autoN = 0;
   s.msgs.forEach(function(m){ if (m.wstate && m.wstate.status === 'wait') m.wstate.status = 'expired'; });
   s.msgs.push({ role: 'user', text: text, files: files });
   var msg = { role: 'assistant', text: '', streaming: true };
@@ -4017,7 +4272,9 @@ function buildMessages(s){
     '\n产出文件时给产物卡片，只展示：' +
     '\n```widget\n{"type":"files","title":"产物","items":[{"name":"mymod-1.0.0.jar","kind":"jar","size":204800,"url":""}]}\n```' +
     '\n容器会被渲染成一次 ask_user_question 调用，用户的选择以工具结果返回（形如 {"answers":[{"id":"loader","selected":["Fabric"],"custom":""}]}），你应当接着当前这一步继续，不要重新开场或复述原文。' +
-    '\n选项 2-6 个，表单字段不超过 4 个，一次回复最多用一个容器；需要回答的容器 60 秒无人回复会被标记为跳过；todo / files 这类纯展示容器不算等待。';
+    '\n选项 2-6 个，表单字段不超过 4 个，一次回复最多用一个容器；需要回答的容器 60 秒无人回复会被标记为跳过；todo / files 这类纯展示容器不算等待。' +
+    '\n工作区沙箱：文件只在 workspace 目录内，可用 fs_list / fs_read / fs_write / fs_mkdir（传相对路径）；会覆盖已有文件或删除前先给 approve 容器确认。' +
+    '\nrun_cmd 会在 workspace 内执行 shell 命令，但每次都必须先在界面上经用户点「允许」才会真正运行；删除、格式化、改注册表、强推、关机这类命令会被服务端拦截，由用户二次确认是否继续，被拦截时不要直接重试同一条命令。';
   var out = [{ role: 'system', content: sys }];
   var last = s.msgs.length - 1;
 
@@ -4030,12 +4287,50 @@ function buildMessages(s){
       if (txt.trim()) out.push({ role: 'user', content: txt });
       return;
     }
-    if (m.streaming || !m.text) return;
+    if (m.streaming || (!m.text && !(m.calls && m.calls.length) && !m.widgets)) return;
 
     var body = (m.wtext != null) ? m.wtext : m.text;
     var ws = (m.widgets || []).filter(function(w){ return !displayOnly(w); });
     var st = m.wstate || { status: 'idle' };
     var answered = (st.status === 'done');
+
+    if (m.calls && m.calls.length){
+      if (PLAIN_FALLBACK){
+        out.push({ role: 'assistant', content: body || '' });
+        var flat = m.calls.map(function(c){
+          if (c.name === 'ask_user_question'){
+            var w0 = (m.widgets || [])[c.wi];
+            return { name: c.name, answer: w0 ? widgetAnswers(w0, st, c.wi) : [] };
+          }
+          return { name: c.name, result: c.result || '' };
+        });
+        out.push({ role: 'user', content: '【工具结果】' + JSON.stringify(flat) });
+        return;
+      }
+      out.push({
+        role: 'assistant',
+        content: body || '',
+        tool_calls: m.calls.map(function(c){ return { id: c.id, type: 'function', function: { name: c.name, arguments: c.args } }; })
+      });
+      m.calls.forEach(function(c){
+        if (c.name === 'ask_user_question'){
+          var w = (m.widgets || [])[c.wi];
+          var res = w ? widgetAnswers(w, st, c.wi) : [];
+          var ok = (st.status === 'done') && res.length;
+          out.push({ role: 'tool', tool_call_id: c.id, content: JSON.stringify(ok ? { answers: res } : { answers: [], skipped: true, reason: st.status || 'pending' }) });
+        } else {
+          var pendingRun = !c.result && st.status !== 'done' && st.status !== 'expired';
+          out.push({
+            role: 'tool',
+            tool_call_id: c.id,
+            content: c.result || JSON.stringify(pendingRun
+              ? { ok: false, skipped: true, reason: 'awaiting_user_approval' }
+              : { ok: false, error: '未执行' })
+          });
+        }
+      });
+      return;
+    }
 
     if (!ws.length){
       var extra = (m.widgets || []).map(function(w){
@@ -4137,7 +4432,7 @@ function streamReply(s, msg){
     return fetch(cfg.base + '/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
-      body: JSON.stringify({ model: cfg.model, stream: true, messages: msgs }),
+      body: JSON.stringify({ model: cfg.model, stream: true, messages: msgs, tools: PLAIN_FALLBACK ? undefined : TOOL_DEFS }),
       signal: chatAbort.signal
     }).then(function(res){
       if (!res.ok){
@@ -4175,6 +4470,18 @@ function streamReply(s, msg){
             try { j = JSON.parse(data); } catch (e){ return; }
             if (j.usage) usageInfo = j.usage;
             var ch = (j.choices || [])[0] || {};
+            if (ch.delta && ch.delta.tool_calls){
+              msg.tc = msg.tc || [];
+              ch.delta.tool_calls.forEach(function(c){
+                var i = (c.index == null ? 0 : c.index);
+                if (!msg.tc[i]) msg.tc[i] = { id: '', name: '', args: '' };
+                if (c.id) msg.tc[i].id = c.id;
+                if (c.function){
+                  if (c.function.name && !msg.tc[i].name) msg.tc[i].name = c.function.name;
+                  if (c.function.arguments) msg.tc[i].args += c.function.arguments;
+                }
+              });
+            }
             var piece = (ch.delta && (ch.delta.content || '')) || '';
             if (piece){
               msg.text += piece;
@@ -4202,7 +4509,8 @@ function streamReply(s, msg){
     if (msg.retryPending){ msg.retryPending = false; return; }
     msg.streaming = false;
     if (msg.stopped && !msg.text) msg.text = LANG === 'en' ? 'Stopped.' : '已停止。';
-    finalizeWidgets(msg);
+    applyNativeCalls(msg);
+    finalizeWidgets(msg, s);
     paintAssistant(s, msg);
     scrollBottom();
     if (cfgModel && msg.text && !msg.stopped){
@@ -4214,11 +4522,26 @@ function streamReply(s, msg){
     setStreamingUI(false);
     sync();
     saveSess();
+    runNativeTools(s, msg);
     if (msg.wstate && msg.wstate.auto && !msg.autoFired){
       msg.autoFired = true;
-      setTimeout(function(){
-        if (s.msgs[s.msgs.length - 1] === msg) continueTurn(s);
-      }, 450);
+      s.autoN = (s.autoN || 0) + 1;
+      if (s.autoN > 3){
+        msg.wstate.auto = false;
+        paintAssistant(s, msg);
+        saveSess();
+      } else {
+        var autoW = (msg.widgets || []).filter(function(w){ return w.callId; })[0];
+        if (autoW){
+          setTimeout(function(){
+            if (s.msgs[s.msgs.length - 1] === msg) runCall(s, msg, autoW.callId, 'allow');
+          }, 450);
+        } else {
+          setTimeout(function(){
+            if (s.msgs[s.msgs.length - 1] === msg) continueTurn(s);
+          }, 450);
+        }
+      }
     }
   });
 }
@@ -4250,6 +4573,19 @@ function hostMsg(el){
 
 /* 接续当前这一步：只追加一条空的助手消息，不插入用户气泡 */
 function continueTurn(s){
+  var lastUser = -1;
+  for (var i = s.msgs.length - 1; i >= 0; i--){ if (s.msgs[i].role === 'user'){ lastUser = i; break; } }
+  var step = 1;
+  for (var k = lastUser + 1; k < s.msgs.length; k++){ if (s.msgs[k].role === 'assistant') step++; }
+  if (step > 8){
+    s.msgs.push({ role: 'assistant', text: '', hint: LANG === 'en'
+      ? 'Reached 8 steps in this turn. Send a message to keep going.'
+      : '本轮已连续 8 步，先停在这里；要继续直接发消息。' });
+    renderArticle();
+    scrollBottom();
+    saveSess();
+    return;
+  }
   var m = { role: 'assistant', text: '', streaming: true };
   s.msgs.push(m);
   renderArticle();
@@ -4297,6 +4633,26 @@ article.addEventListener('click', function(e){
 
   var act = e.target.closest ? e.target.closest('[data-act]') : null;
   if (!act) return;
+
+  var kind0 = act.getAttribute('data-act');
+  if (kind0 === 'force' || kind0 === 'dropforce'){
+    var cid = act.getAttribute('data-call');
+    var hitF = hostMsg(act);
+    if (!hitF || !hitF.msg) return;
+    var cF = (hitF.msg.calls || []).filter(function(x){ return x.id === cid; })[0];
+    if (!cF) return;
+    if (kind0 === 'force'){
+      runCall(hitF.s, hitF.msg, cid, 'allow', true);
+    } else {
+      cF.blocked = null;
+      cF.result = JSON.stringify({ ok: false, cancelled: true, error: '用户在看到风险后放弃执行' });
+      paintAssistant(hitF.s, hitF.msg);
+      saveSess();
+      continueTurn(hitF.s);
+    }
+    return;
+  }
+
   var wbox = act.closest('.wd-box');
   if (!wbox) return;
   var hit = hostMsg(act);
@@ -4335,12 +4691,16 @@ article.addEventListener('click', function(e){
 
     st.status = 'done';
     st.act = val;
-    if (val === 'always' && wv.scope){
+    if (val === 'always' && wv.scope && !wv.noAlways){
       allowAdd(wv.scope);
     }
     hit.msg.wstate = st;
     paintAssistant(hit.s, hit.msg);
     saveSess();
+    if (wv.callId){
+      runCall(hit.s, hit.msg, wv.callId, val, !!(wv.risks && wv.risks.length));
+      return;
+    }
     continueTurn(hit.s);
     return;
   }
