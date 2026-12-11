@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="form.title">登录</title>
+    <meta name="description" content="团队协作平台登录与注册页面">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%234f46e5'/%3E%3Cpath d='M7 12l3 3 7-7' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="bg-glow-layer" id="bgGlowLayer"></div>
+    <div class="page-wrapper">
+        <div class="page-container">
+            <div class="signin-card" id="signinCard">
+                <div class="brand-panel" id="brandPanel">
+                    <div class="brand-glow"></div>
+                    <div class="brand-headline-wrap">
+                        <h2 class="brand-headline" id="brandHeadline">团队协作，从此更高效。</h2>
+                    </div>
+                </div>
+
+                <div class="form-panel" id="formPanel">
+                    <div class="form-viewport" id="formViewport">
+                        <div class="form-slide form-slide-login" id="slideLogin">
+                            <div class="form-header" id="formHeader">
+                                <span class="form-title" data-i18n="form.title">欢迎回来</span>
+                                <span class="form-subtitle" data-i18n="form.subtitle">登录您的工作区以继续。</span>
+                            </div>
+
+                            <!-- TODO 第三方登录占位（接口留空）：接入后去 disabled，用 ThirdPartyLogin.getAuthUrl('google') 跳授权 -->
+                            <button class="btn btn-placeholder btn-google" id="btnGoogle" disabled>
+                                <span class="placeholder-dot"></span>
+                                <span data-i18n="form.googlePlaceholder">第三方登录（占位）</span>
+                            </button>
+
+                            <div class="divider" id="divider">
+                                <span class="divider-line"></span>
+                                <span class="divider-text" data-i18n="divider.or">或</span>
+                                <span class="divider-line"></span>
+                            </div>
+
+                            <form class="signin-form" id="signinForm">
+                                <div class="field" id="fieldAccount">
+                                    <label for="ss-account" class="field-label" data-i18n="field.account">账号</label>
+                                    <div class="input-with-clear">
+                                        <input type="text" id="ss-account" class="field-input" data-i18n-placeholder="field.accountPlaceholder" placeholder="请输入账号" autocomplete="username">
+                                        <button type="button" class="input-clear-btn" data-target="ss-account" aria-label="清除">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                                <line x1="18" y1="6" x2="6" y2="18"/>
+                                                <line x1="6" y1="6" x2="18" y2="18"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="field-error" id="error-ss-account"></div>
+                                </div>
+
+                                <div class="field" id="fieldPassword">
+                                    <div class="field-label-row">
+                                        <label for="ss-password" class="field-label" data-i18n="field.password">密码</label>
+                                        <a href="#" class="forgot-link" data-i18n="field.forgot">忘记密码？</a>
+                                    </div>
+                                    <div class="input-with-toggle input-with-clear">
+                                        <input type="password" id="ss-password" class="field-input" data-i18n-placeholder="field.passwordPlaceholder" placeholder="请输入密码" autocomplete="current-password">
+                                        <button type="button" class="input-clear-btn" data-target="ss-password" aria-label="清除">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                                <line x1="18" y1="6" x2="6" y2="18"/>
+                                                <line x1="6" y1="6" x2="18" y2="18"/>
+                                            </svg>
+                                        </button>
+                                        <button type="button" class="toggle-eye" data-target="ss-password" aria-label="显示密码">
+                                            <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                                <circle cx="12" cy="12" r="3"/>
+                                            </svg>
+                                            <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                                                <line x1="1" y1="1" x2="23" y2="23"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="field-error" id="error-ss-password"></div>
+                                </div>
+
+                                <div class="agree-row">
+                                    <label class="checkbox-wrapper">
+                                        <input type="checkbox" class="agree-checkbox" id="rememberMe">
+                                        <span class="checkbox-custom"></span>
+                                    </label>
+                                    <span class="agree-text">记住我</span>
+                                </div>
+
+                                <div class="agree-row">
+                                    <label class="checkbox-wrapper">
+                                        <input type="checkbox" class="agree-checkbox" id="agreeLogin">
+                                        <span class="checkbox-custom"></span>
+                                    </label>
+                                    <span class="agree-text">
+                                        <span data-i18n="agree.prefix">我已阅读并同意</span>
+                                        <a href="#" class="policy-link" data-policy="terms" data-i18n="agree.terms">《用户协议》</a>
+                                        <span data-i18n="agree.and">和</span>
+                                        <a href="#" class="policy-link" data-policy="privacy" data-i18n="agree.privacy">《隐私政策》</a>
+                                    </span>
+                                </div>
+                                <div class="field-error" id="error-agree-login"></div>
+                            </form>
+
+                            <button class="btn btn-primary btn-signin" id="btnSignin">
+                                <span data-i18n="btn.signin">登 录</span>
+                            </button>
+
+                            <div class="form-alert" id="loginAlert"></div>
+
+                            <p class="form-footer" id="formFooter">
+                                <span data-i18n="footer.noAccount">还没有账号？</span>
+                                <a href="#" class="signup-link" id="linkToSignup" data-i18n="footer.signup">立即注册</a>
+                            </p>
+                        </div>
+
+                        <div class="form-slide form-slide-signup" id="slideSignup">
+                            <div class="form-header">
+                                <span class="form-title" data-i18n="signup.title">创建账号</span>
+                                <span class="form-subtitle" data-i18n="signup.subtitle">填写以下信息完成注册。</span>
+                            </div>
+
+                            <form class="signin-form" id="signupForm">
+                                <div class="field">
+                                    <label class="field-label" data-i18n="field.account">账号</label>
+                                    <div class="input-with-clear">
+                                        <input type="text" id="su-account" class="field-input" data-i18n-placeholder="field.accountPlaceholder" placeholder="请输入账号" autocomplete="username">
+                                        <button type="button" class="input-clear-btn" data-target="su-account" aria-label="清除">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                                <line x1="18" y1="6" x2="6" y2="18"/>
+                                                <line x1="6" y1="6" x2="18" y2="18"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="field-error" id="error-su-account"></div>
+                                </div>
+
+                                <div class="field">
+                                    <label class="field-label" data-i18n="signup.email">邮箱</label>
+                                    <div class="input-with-clear">
+                                        <input type="email" id="su-email" class="field-input" data-i18n-placeholder="signup.emailPlaceholder" placeholder="请输入邮箱" autocomplete="email">
+                                        <button type="button" class="input-clear-btn" data-target="su-email" aria-label="清除">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                                <line x1="18" y1="6" x2="6" y2="18"/>
+                                                <line x1="6" y1="6" x2="18" y2="18"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="field-error" id="error-su-email"></div>
+                                </div>
+
+                                <div class="field">
+                                    <label class="field-label" data-i18n="signup.verifyCode">验证码</label>
+                                    <div class="verify-code-row">
+                                        <div class="input-with-clear" style="flex:1;">
+                                            <input type="text" id="su-code" class="field-input verify-code-input" data-i18n-placeholder="signup.verifyCodePlaceholder" placeholder="请输入验证码" maxlength="6" autocomplete="one-time-code">
+                                            <button type="button" class="input-clear-btn" data-target="su-code" aria-label="清除">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                                    <line x1="18" y1="6" x2="6" y2="18"/>
+                                                    <line x1="6" y1="6" x2="18" y2="18"/>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                        <button type="button" class="btn btn-verify-code" id="btnGetCode">
+                                            <span data-i18n="signup.getCode">获取验证码</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="field">
+                                    <label class="field-label" data-i18n="field.password">密码</label>
+                                    <div class="input-with-toggle input-with-clear">
+                                        <input type="password" id="su-password" class="field-input" data-i18n-placeholder="field.passwordPlaceholder" placeholder="请输入密码" autocomplete="new-password">
+                                        <button type="button" class="input-clear-btn" data-target="su-password" aria-label="清除">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                                <line x1="18" y1="6" x2="6" y2="18"/>
+                                                <line x1="6" y1="6" x2="18" y2="18"/>
+                                            </svg>
+                                        </button>
+                                        <button type="button" class="toggle-eye" data-target="su-password" aria-label="显示密码">
+                                            <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                                <circle cx="12" cy="12" r="3"/>
+                                            </svg>
+                                            <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                                                <line x1="1" y1="1" x2="23" y2="23"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="password-strength" id="passwordStrength">
+                                        <div class="strength-bar"></div>
+                                        <div class="strength-bar"></div>
+                                        <div class="strength-bar"></div>
+                                    </div>
+                                    <div class="strength-text" id="strengthText"></div>
+                                    <div class="field-error" id="error-su-password"></div>
+                                </div>
+
+                                <div class="field">
+                                    <label class="field-label" data-i18n="signup.confirmPassword">确认密码</label>
+                                    <div class="input-with-toggle input-with-clear">
+                                        <input type="password" id="su-confirm" class="field-input" data-i18n-placeholder="signup.confirmPasswordPlaceholder" placeholder="请再次输入密码" autocomplete="new-password">
+                                        <button type="button" class="input-clear-btn" data-target="su-confirm" aria-label="清除">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                                <line x1="18" y1="6" x2="6" y2="18"/>
+                                                <line x1="6" y1="6" x2="18" y2="18"/>
+                                            </svg>
+                                        </button>
+                                        <button type="button" class="toggle-eye" data-target="su-confirm" aria-label="显示密码">
+                                            <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                                <circle cx="12" cy="12" r="3"/>
+                                            </svg>
+                                            <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                                                <line x1="1" y1="1" x2="23" y2="23"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="field-error" id="error-su-confirm"></div>
+                                </div>
+
+                                <div class="agree-row">
+                                    <label class="checkbox-wrapper">
+                                        <input type="checkbox" class="agree-checkbox" id="agreeSignup">
+                                        <span class="checkbox-custom"></span>
+                                    </label>
+                                    <span class="agree-text">
+                                        <span data-i18n="agree.prefix">我已阅读并同意</span>
+                                        <a href="#" class="policy-link" data-policy="terms" data-i18n="agree.terms">《用户协议》</a>
+                                        <span data-i18n="agree.and">和</span>
+                                        <a href="#" class="policy-link" data-policy="privacy" data-i18n="agree.privacy">《隐私政策》</a>
+                                    </span>
+                                </div>
+                                <div class="field-error" id="error-agree-signup"></div>
+                            </form>
+
+                            <button class="btn btn-primary btn-signin" id="btnSignupSubmit">
+                                <span data-i18n="signup.submit">注 册</span>
+                            </button>
+
+                            <div class="form-alert" id="signupAlert"></div>
+
+                            <p class="form-footer">
+                                <span data-i18n="signup.hasAccount">已有账号？</span>
+                                <a href="#" class="signup-link" id="linkToLogin" data-i18n="signup.backToLogin">返回登录</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="policy-modal-overlay" id="policyModalOverlay">
+        <div class="policy-modal" id="policyModal">
+            <div class="policy-modal-header">
+                <span class="policy-modal-title" id="policyModalTitle">用户协议</span>
+                <button class="policy-modal-close" id="policyModalClose" aria-label="关闭">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="policy-modal-body" id="policyModalBody">
+                <div class="policy-loading">加载中...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 忘记密码弹层：邮箱 -> 验证码 -> 新密码 -->
+    <div class="policy-modal-overlay forgot-modal-overlay" id="forgotModalOverlay">
+        <div class="policy-modal forgot-modal" id="forgotModal">
+            <div class="policy-modal-header">
+                <span class="policy-modal-title" data-i18n="forgot.title">重置密码</span>
+                <button class="policy-modal-close" id="forgotModalClose" aria-label="关闭">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="policy-modal-body">
+                <span class="form-subtitle" data-i18n="forgot.subtitle">通过邮箱验证码重置您的密码。</span>
+                <form class="signin-form" id="forgotForm">
+                    <div class="field">
+                        <label class="field-label" data-i18n="signup.email">邮箱</label>
+                        <div class="input-with-clear">
+                            <input type="email" id="fp-email" class="field-input" data-i18n-placeholder="signup.emailPlaceholder" placeholder="请输入邮箱" autocomplete="email">
+                            <button type="button" class="input-clear-btn" data-target="fp-email" aria-label="清除">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="18" y1="6" x2="6" y2="18"/>
+                                    <line x1="6" y1="6" x2="18" y2="18"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="field-error" id="error-fp-email"></div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label" data-i18n="signup.verifyCode">验证码</label>
+                        <div class="verify-code-row">
+                            <div class="input-with-clear" style="flex:1;">
+                                <input type="text" id="fp-code" class="field-input verify-code-input" data-i18n-placeholder="signup.verifyCodePlaceholder" placeholder="请输入验证码" maxlength="6" autocomplete="one-time-code">
+                                <button type="button" class="input-clear-btn" data-target="fp-code" aria-label="清除">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="18" y1="6" x2="6" y2="18"/>
+                                        <line x1="6" y1="6" x2="18" y2="18"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <button type="button" class="btn btn-verify-code" id="btnFpGetCode">
+                                <span data-i18n="signup.getCode">获取验证码</span>
+                            </button>
+                        </div>
+                        <div class="field-error" id="error-fp-code"></div>
+                    </div>
+
+                    <div class="field">
+                        <label class="field-label" data-i18n="forgot.newPassword">新密码</label>
+                        <div class="input-with-toggle input-with-clear">
+                            <input type="password" id="fp-password" class="field-input" data-i18n-placeholder="forgot.newPasswordPlaceholder" placeholder="请输入新密码（至少6位，含字母和数字）" autocomplete="new-password">
+                            <button type="button" class="input-clear-btn" data-target="fp-password" aria-label="清除">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="18" y1="6" x2="6" y2="18"/>
+                                    <line x1="6" y1="6" x2="18" y2="18"/>
+                                </svg>
+                            </button>
+                            <button type="button" class="toggle-eye" data-target="fp-password" aria-label="显示密码">
+                                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                                    <line x1="1" y1="1" x2="23" y2="23"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="field-error" id="error-fp-password"></div>
+                    </div>
+
+                    <button type="button" class="btn btn-primary" id="btnFpSubmit">
+                        <span data-i18n="forgot.submit">确认重置</span>
+                    </button>
+
+                    <div class="form-alert" id="forgotAlert"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <!-- 第三方库：GSAP（GreenSock Animation Platform）最小压缩版，来源 https://gsap.com -->
+    <script src="lib/gsap.min.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
