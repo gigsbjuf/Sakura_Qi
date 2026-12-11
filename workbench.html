@@ -457,14 +457,110 @@
   .usage-row .mt{color:#b0b0b7;}
   .set-btn.tiny{height:26px;padding:0 9px;font-size:12px;}
 
-  .usage-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 0;}
-  .usage-card{border:1px solid #f0f0f3;border-radius:12px;padding:14px 16px;}
-  .usage-card .k{font-size:12px;color:#a0a0a7;}
-  .usage-card .v{margin-top:8px;font-size:22px;font-weight:600;color:#17171b;font-variant-numeric:tabular-nums;}
-  .bal-line{display:flex;align-items:baseline;gap:6px;padding:2px 0 14px;}
-  .bal-num{font-size:28px;font-weight:600;color:#17171b;font-variant-numeric:tabular-nums;}
-  .bal-num.muted{color:#c9c9d0;font-weight:500;}
-  .bal-cur{font-size:12.5px;color:#a0a0a7;}
+  .bal-hero{
+    display:flex;align-items:center;justify-content:space-between;gap:18px;
+    background:#f5f5f6;border-radius:16px;padding:20px 22px;margin:16px 0 0;
+  }
+  .bh-l{flex:1 1 auto;min-width:0;}
+  .bh-k{font-size:12.5px;color:#8b8b93;}
+  .bh-v{display:flex;align-items:baseline;margin-top:4px;font-size:34px;font-weight:700;letter-spacing:-.6px;color:#15151a;font-variant-numeric:tabular-nums;line-height:1.15;min-width:0;}
+  .bh-cur{font-size:23px;font-weight:600;margin-right:1px;flex:0 0 auto;}
+  .bh-num{min-width:0;overflow-wrap:anywhere;}
+  .bh-num.muted{color:#c4c4cc;font-weight:600;}
+  .bh-sub{display:none;}
+  .bh-sub>span{min-width:0;max-width:100%;overflow-wrap:anywhere;}
+  .bh-btn{
+    flex:0 0 auto;height:40px;padding:0 18px;border:none;border-radius:10px;
+    background:#15151a;color:#fff;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s;
+  }
+  .bh-btn:hover{background:#2b2b33;}
+  .bh-btn:disabled{opacity:.5;cursor:default;}
+
+  /* 最近 30 天：四项统计 */
+  .r30{margin:16px 0 0;}
+  .r30-title{font-size:13px;font-weight:600;color:#26262b;margin-bottom:10px;}
+  .r30-card{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#f5f5f6;border-radius:14px;padding:16px 0;}
+  .r30-cell{padding:0 18px;min-width:0;}
+  .r30-cell + .r30-cell{border-left:1px solid #e7e7eb;}
+  .r30-k{display:block;font-size:12.5px;color:#8b8b93;}
+  .r30-v{display:flex;align-items:baseline;gap:4px;margin-top:8px;min-width:0;}
+  .r30-v b{font-size:26px;font-weight:700;letter-spacing:-.4px;color:#15151a;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .r30-v i{font-style:normal;font-size:12px;color:#a0a0a7;flex:0 0 auto;}
+
+  /* 账户 */
+  .acc-card{background:#f5f5f6;border-radius:14px;padding:16px 18px;margin:16px 0 0;}
+  .acc-card:first-child{margin-top:0;}
+  .acc-top{display:flex;align-items:center;gap:14px;}
+  .acc-avatar{
+    width:44px;height:44px;border-radius:50%;background:#7b7f89;color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;flex:0 0 auto;
+  }
+  .acc-id{min-width:0;}
+  .acc-mail{font-size:14.5px;font-weight:600;color:#1a1a1f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .acc-sub{margin-top:3px;font-size:12.5px;color:#9a9aa2;}
+  .acc-row{display:flex;align-items:center;justify-content:space-between;gap:16px;}
+  .acc-top + .acc-row,
+  .acc-row + .acc-row{margin-top:14px;padding-top:14px;border-top:1px solid #e7e7eb;}
+  .acc-avatar.sm{width:30px;height:30px;font-size:12px;}
+  .acc-avatar-ctl{display:flex;align-items:center;gap:10px;}
+  .acc-avatar{background-size:cover;background-position:center;}
+  .acc-lb{min-width:0;}
+  .acc-lb .t{font-size:13.5px;font-weight:500;color:#1a1a1f;}
+  .acc-lb .d{margin-top:3px;font-size:12.5px;color:#9a9aa2;}
+  .acc-btn{
+    flex:0 0 auto;height:34px;padding:0 15px;border:none;border-radius:9px;
+    background:#e9e9ee;color:#2b2b33;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s;
+  }
+  .acc-btn:hover{background:#dfdfe6;}
+  .acc-btn.danger{color:#d9503f;}
+  .acc-btn.danger:hover{background:#f6e2df;}
+  .acc-sec{margin:20px 0 0;font-size:13px;font-weight:600;color:#26262b;}
+  .acc-dev{display:flex;align-items:center;gap:14px;margin-top:10px;}
+  .acc-dev-ico{
+    width:38px;height:38px;border-radius:10px;background:#ebebef;color:#5c5c66;
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  }
+  .acc-dev-lb{min-width:0;}
+  .acc-dev-name{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#1a1a1f;}
+  .acc-tag{font-size:11px;color:#6b6b74;background:#e4e4e9;border-radius:5px;padding:1px 6px;}
+  .acc-dev-sub{margin-top:3px;font-size:12.5px;color:#9a9aa2;}
+
+  /* 头像裁剪 */
+  .crop-mask{
+    position:fixed;inset:0;z-index:90;background:rgba(20,20,24,.42);
+    display:flex;align-items:center;justify-content:center;padding:24px;
+  }
+  .crop-mask[hidden]{display:none;}
+  .crop-panel{
+    width:340px;background:#fff;border-radius:16px;padding:16px 18px 18px;
+    box-shadow:0 18px 46px rgba(0,0,0,.2);
+  }
+  .crop-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .crop-head .t{font-size:14px;font-weight:600;color:#1a1a1f;}
+  .crop-x{
+    width:26px;height:26px;border:none;border-radius:7px;background:transparent;
+    color:#9a9aa2;font-size:17px;line-height:1;cursor:pointer;
+  }
+  .crop-x:hover{background:#f2f2f5;color:#4a4a51;}
+  .crop-stage{
+    position:relative;width:300px;height:300px;margin:0 auto;border-radius:12px;
+    overflow:hidden;background:#f2f2f5;cursor:grab;touch-action:none;
+  }
+  .crop-stage:active{cursor:grabbing;}
+  .crop-stage img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none;}
+  .crop-stage::after{
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background:
+      linear-gradient(to right,transparent 33.33%,rgba(255,255,255,.55) 33.33%,rgba(255,255,255,.55) calc(33.33% + 1px),transparent calc(33.33% + 1px),transparent 66.66%,rgba(255,255,255,.55) 66.66%,rgba(255,255,255,.55) calc(66.66% + 1px),transparent calc(66.66% + 1px)),
+      linear-gradient(to bottom,transparent 33.33%,rgba(255,255,255,.55) 33.33%,rgba(255,255,255,.55) calc(33.33% + 1px),transparent calc(33.33% + 1px),transparent 66.66%,rgba(255,255,255,.55) 66.66%,rgba(255,255,255,.55) calc(66.66% + 1px),transparent calc(66.66% + 1px));
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.7);
+  }
+  .crop-zoom{margin:14px 0 6px;}
+  .crop-zoom input{width:100%;accent-color:#3f63f5;}
+  .crop-tip{font-size:12px;color:#9a9aa2;text-align:center;line-height:1.5;}
+  .crop-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px;}
+  .acc-btn.primary{background:#15151a;color:#fff;}
+  .acc-btn.primary:hover{background:#2b2b33;}
 
   .seg{position:relative;display:inline-flex;background:#f4f4f6;border-radius:9px;padding:3px;gap:2px;isolation:isolate;}
   .seg-pill{position:absolute;top:3px;left:0;height:26px;width:0;border-radius:7px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.05);z-index:0;}
@@ -549,7 +645,7 @@
 
   <div class="rail-spacer"></div>
 
-  <button class="rail-user" id="railUser" title="用户名占位">
+  <button class="rail-user" id="railUser" aria-label="账户">
     <div class="avatar">U</div>
   </button>
 </aside>
@@ -734,6 +830,10 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="16" r="3.4"/><path d="M10.4 13.6L20 4M17 6.8l2.2 2.2M14.6 9.4l2.2 2.2"/></svg>
             <span data-i18n="set.tab.keys">密钥</span>
           </button>
+          <button class="set-tab" data-tab="account">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.6" r="3.7"/><path d="M4.8 20c1.3-3.7 4-5.5 7.2-5.5s5.9 1.8 7.2 5.5"/></svg>
+            <span data-i18n="set.tab.account">账户</span>
+          </button>
           <button class="set-tab" data-tab="about">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2V16"/><circle cx="12" cy="8.2" r=".95" fill="currentColor" stroke="none"/></svg>
             <span data-i18n="set.tab.about">关于</span>
@@ -846,7 +946,7 @@
               <div class="set-block-head">
                 <div class="set-lb">
                   <div class="t" data-i18n="set.models.title">模型与价格</div>
-                  <div class="d" data-i18n="set.models.d">美元 / 百万 token，参考价以服务商官网为准</div>
+                  <div class="d" data-i18n="set.models.d">人民币 / 百万 token，参考价以服务商官网为准</div>
                 </div>
               </div>
               <div class="price-row price-head">
@@ -854,39 +954,47 @@
                 <span data-i18n="set.models.col.in">输入</span>
                 <span data-i18n="set.models.col.out">输出</span>
               </div>
+              <div class="price-row">
+                <span>Gemini 4 Hydrogen</span>
+                <span>¥14.82</span>
+                <span>¥74.1</span>
+              </div>
+              <div class="price-row">
+                <span>Gemini 4 Neon</span>
+                <span>¥29.64</span>
+                <span>¥148.2</span>
+              </div>
             </div>
           </div>
 
           <!-- 用量与余额 -->
           <div class="set-pane" data-pane="usage" hidden>
-            <div class="usage-cards">
-              <div class="usage-card">
-                <div class="k" data-i18n="set.usage.req">今日请求</div>
-                <div class="v" id="uReq">0</div>
+            <div class="bal-hero">
+              <div class="bh-l">
+                <div class="bh-k" data-i18n="set.usage.balance">余额</div>
+                <div class="bh-v"><span class="bh-cur" id="balCur">¥</span><span class="bh-num muted" id="balNum">—</span></div>
               </div>
-              <div class="usage-card">
-                <div class="k" data-i18n="set.usage.tok">今日 Token</div>
-                <div class="v" id="uTok">0</div>
-              </div>
-              <div class="usage-card">
-                <div class="k" data-i18n="set.usage.cost">今日估算花费</div>
-                <div class="v" id="uCost">$0.0000</div>
-              </div>
+              <button class="bh-btn" id="balBtn" data-i18n="set.usage.recharge">充值</button>
             </div>
-            <div class="set-block">
-              <div class="set-block-head">
-                <div class="set-lb">
-                  <div class="t" data-i18n="set.usage.balance">账户余额</div>
-                  <div class="d" id="balSub" data-i18n="set.usage.noprovider">未配置服务商</div>
+            <div class="r30">
+              <div class="r30-title" data-i18n="set.usage.r30">最近 30 天</div>
+              <div class="r30-card">
+                <div class="r30-cell">
+                  <span class="r30-k" data-i18n="set.usage.r30.in">输入</span>
+                  <span class="r30-v"><b id="r30In">0</b><i>token</i></span>
                 </div>
-                <div class="set-inline">
-                  <span class="set-status" id="balStatus"></span>
-                  <button class="set-btn" id="balBtn" data-i18n="set.usage.refresh">查询余额</button>
+                <div class="r30-cell">
+                  <span class="r30-k" data-i18n="set.usage.r30.out">输出</span>
+                  <span class="r30-v"><b id="r30Out">0</b><i>token</i></span>
                 </div>
-              </div>
-              <div class="bal-line">
-                <span class="bal-num muted" id="balNum">—</span>
-                <span class="bal-cur" id="balCur" data-i18n="set.usage.unqueried">尚未查询余额</span>
+                <div class="r30-cell">
+                  <span class="r30-k" data-i18n="set.usage.r30.cost">一共扣了</span>
+                  <span class="r30-v"><b id="r30Cost">¥0.00</b></span>
+                </div>
+                <div class="r30-cell">
+                  <span class="r30-k" data-i18n="set.usage.r30.days">用了</span>
+                  <span class="r30-v"><b id="r30Days">0</b><i data-i18n="set.usage.r30.unit">天</i></span>
+                </div>
               </div>
             </div>
             <div class="set-block">
@@ -960,6 +1068,52 @@
             </div>
           </div>
 
+          <!-- 账户 -->
+          <div class="set-pane" data-pane="account" hidden>
+            <div class="acc-card">
+              <div class="acc-top">
+                <div class="acc-avatar" id="accAvatar">A</div>
+                <div class="acc-id">
+                  <div class="acc-mail" id="accMail">admin</div>
+                </div>
+              </div>
+              <div class="acc-row">
+                <div class="acc-lb">
+                  <div class="t" data-i18n="set.acc.pwd">密码</div>
+                </div>
+                <button class="acc-btn" id="accPwdBtn" data-i18n="set.acc.pwd.btn">改密码</button>
+              </div>
+              <div class="acc-row">
+                <div class="acc-lb">
+                  <div class="t" data-i18n="set.acc.avatar">头像</div>
+                </div>
+                <div class="acc-avatar-ctl">
+                  <button class="acc-btn" id="accAvatarReset" data-i18n="set.acc.avatar.reset">重置</button>
+                  <button class="acc-btn" id="accAvatarBtn" data-i18n="set.acc.avatar.btn">上传头像</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="acc-sec" data-i18n="set.acc.devices">登录的设备</div>
+            <div class="acc-card acc-dev">
+              <div class="acc-dev-ico">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="11" rx="1.6"/><path d="M2 19h20"/></svg>
+              </div>
+              <div class="acc-dev-lb">
+                <div class="acc-dev-name"><span id="accDevName">—</span><span class="acc-tag" data-i18n="set.acc.dev.this">这台</span></div>
+                <div class="acc-dev-sub" id="accDevSub" data-i18n="set.acc.dev.now">现在在用</div>
+              </div>
+            </div>
+
+            <div class="acc-card acc-row acc-out">
+              <div class="acc-lb">
+                <div class="t" data-i18n="set.acc.logout">退出登录</div>
+                <div class="d" data-i18n="set.acc.logout.d">记录都留在本机，下次登录回来就有</div>
+              </div>
+              <button class="acc-btn danger" id="accLogout" data-i18n="set.acc.logout.btn">退出登录</button>
+            </div>
+          </div>
+
           <!-- 关于 -->
           <div class="set-pane" data-pane="about" hidden>
             <div class="set-row">
@@ -995,6 +1149,26 @@
     <span>删除对话</span>
   </button>
 </div>
+
+<!-- ===== 头像裁剪 ===== -->
+<div class="crop-mask" id="cropMask" hidden>
+  <div class="crop-panel">
+    <div class="crop-head">
+      <span class="t" data-i18n="crop.title">裁剪头像</span>
+      <button class="crop-x" id="cropClose" type="button">×</button>
+    </div>
+    <div class="crop-stage" id="cropStage">
+      <img id="cropImg" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+    </div>
+    <div class="crop-zoom"><input type="range" id="cropZoom" min="1" max="3" step="0.01" value="1"></div>
+    <div class="crop-tip" data-i18n="crop.tip">拖动调整位置，滑块缩放，输出 1:1 方形头像</div>
+    <div class="crop-actions">
+      <button class="acc-btn" id="cropCancel" type="button" data-i18n="crop.cancel">取消</button>
+      <button class="acc-btn primary" id="cropOk" type="button" data-i18n="crop.ok">确定</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="avatarInput" accept="image/*" hidden>
 
 <script src="./lib/gsap.min.js"></script>
 <script>
@@ -1382,7 +1556,12 @@ document.getElementById('railLogo').addEventListener('click', function(){
 });
 document.getElementById('railUser').addEventListener('click', function(e){
   e.stopPropagation();
-  toggleUserMenu();
+  closeUserMenu();
+  // 头像直接进「设置 → 账户」
+  var setBtn = document.getElementById('railSettings');
+  if (setBtn) setBtn.click();
+  var tab = document.querySelector('.set-tab[data-tab="account"]');
+  if (tab) tab.click();
 });
 
 /* ========== 用户菜单 ========== */
@@ -1465,11 +1644,17 @@ document.getElementById('umLang').addEventListener('click', function(){
   if (sel) sel.value = LANG;
   document.querySelectorAll('.seg').forEach(function(seg){ movePill(seg, false); });
   renderModelList();
+  fillAccount();
   closeUserMenu();
 });
 
 document.getElementById('umLogout').addEventListener('click', function(){
   closeUserMenu();
+  doLogout();
+});
+
+/* ---------- 账户页 ---------- */
+function doLogout(){
   try {
     ['loggedInUser', 'loginTime', 'userLevel', 'userPoints', 'auth_token', 'refresh_token',
      'token_expire', 'auth_userinfo', 'remember_account'].forEach(function(k){
@@ -1478,7 +1663,207 @@ document.getElementById('umLogout').addEventListener('click', function(){
     sessionStorage.clear();
   } catch (err) {}
   window.location.href = 'index.html';
-});
+}
+
+function fillAccount(){
+  var name = 'admin';
+  try { name = localStorage.getItem('loggedInUser') || 'admin'; } catch (e){}
+  var mailEl = document.getElementById('accMail');
+  var avEl = document.getElementById('accAvatar');
+  if (mailEl) mailEl.textContent = name;
+  if (avEl) avEl.textContent = (name.charAt(0) || 'A').toUpperCase();
+  applyAvatar(loadAvatar());
+
+  var dev = detectDevice();
+  var nameEl = document.getElementById('accDevName');
+  var subEl = document.getElementById('accDevSub');
+  if (nameEl) nameEl.textContent = dev.os;
+  if (subEl) subEl.textContent = T('set.acc.dev.now');
+
+  // 本机名称：由本地 server.js 的 /__host 提供（hostname），拿不到就退回系统名
+  fetch('/__host', { cache: 'no-store' })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){
+      if (j && j.host && nameEl) nameEl.textContent = j.host;
+    })
+    .catch(function(){});
+}
+
+/* 读取当前设备信息：系统 + 浏览器 */
+function detectDevice(){
+  var ua = navigator.userAgent || '';
+  var plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+  var en = LANG === 'en';
+
+  var os = '';
+  if (/Windows/i.test(plat) || /Windows NT/i.test(ua)) os = en ? 'Windows PC' : 'Windows 电脑';
+  else if (/Mac/i.test(plat) || /Mac OS X/i.test(ua)) os = en ? 'Mac' : 'macOS 电脑';
+  else if (/iPhone|iPad|iPod/i.test(ua)) os = en ? 'iPhone / iPad' : 'iPhone / iPad';
+  else if (/Android/i.test(ua)) os = en ? 'Android device' : 'Android 设备';
+  else if (/Linux/i.test(plat) || /Linux/i.test(ua)) os = en ? 'Linux PC' : 'Linux 电脑';
+  else os = en ? 'Unknown device' : '未知设备';
+
+  var br = '';
+  if (/Edg\//.test(ua)) br = 'Edge ' + (ua.match(/Edg\/(\d+)/) || [])[1];
+  else if (/OPR\//.test(ua)) br = 'Opera ' + (ua.match(/OPR\/(\d+)/) || [])[1];
+  else if (/Firefox\//.test(ua)) br = 'Firefox ' + (ua.match(/Firefox\/(\d+)/) || [])[1];
+  else if (/Chrome\//.test(ua)) br = 'Chrome ' + (ua.match(/Chrome\/(\d+)/) || [])[1];
+  else if (/Safari\//.test(ua)) br = 'Safari ' + (ua.match(/Version\/(\d+)/) || [])[1];
+  else br = en ? 'Browser' : '浏览器';
+  br = br.replace(/\s+undefined$/, '').trim();
+
+  return { os: os, browser: br };
+}
+
+var accLogoutBtn = document.getElementById('accLogout');
+if (accLogoutBtn) accLogoutBtn.addEventListener('click', doLogout);
+
+/* ---------- 头像：上传 + 1:1 裁剪 ---------- */
+var AVATAR_LS = 'wb.avatar.v1';
+var cropS = { iw: 0, ih: 0, vp: 300, base: 1, scale: 1, x: 0, y: 0, ready: false };
+
+function acctLetter(){
+  var n = 'admin';
+  try { n = localStorage.getItem('loggedInUser') || 'admin'; } catch (e){}
+  return (n.charAt(0) || 'A').toUpperCase();
+}
+
+function applyAvatar(url){
+  var boxes = document.querySelectorAll('#accAvatar, #railUser .avatar, .um-head .avatar');
+  var letter = acctLetter();
+  Array.prototype.forEach.call(boxes, function(el){
+    if (url){
+      el.style.backgroundImage = 'url("' + url + '")';
+      el.style.backgroundSize = 'cover';
+      el.style.backgroundPosition = 'center';
+      el.textContent = '';
+      el.classList.add('has-img');
+    } else {
+      el.style.backgroundImage = '';
+      el.classList.remove('has-img');
+      el.textContent = letter;          // 未上传时统一显示账号首字母，保持同步
+    }
+  });
+}
+
+function loadAvatar(){
+  try { return localStorage.getItem(AVATAR_LS) || ''; } catch (e){ return ''; }
+}
+
+function clampCrop(){
+  var w = cropS.iw * cropS.scale, h = cropS.ih * cropS.scale, vp = cropS.vp;
+  cropS.x = Math.min(0, Math.max(vp - w, cropS.x));
+  cropS.y = Math.min(0, Math.max(vp - h, cropS.y));
+}
+
+function paintCrop(){
+  var im = document.getElementById('cropImg');
+  if (!im) return;
+  im.style.width = Math.round(cropS.iw * cropS.scale) + 'px';
+  im.style.height = Math.round(cropS.ih * cropS.scale) + 'px';
+  im.style.transform = 'translate(' + Math.round(cropS.x) + 'px,' + Math.round(cropS.y) + 'px)';
+}
+
+function openCrop(src){
+  var im = document.getElementById('cropImg');
+  var stage = document.getElementById('cropStage');
+  im.onload = function(){
+    im.onload = null;                 // 只处理本次选中的图片，避免重置占位图时再次触发
+    cropS.iw = im.naturalWidth;
+    cropS.ih = im.naturalHeight;
+    cropS.vp = stage.clientWidth || 300;
+    cropS.base = Math.max(cropS.vp / cropS.iw, cropS.vp / cropS.ih);
+    cropS.scale = cropS.base;
+    cropS.x = (cropS.vp - cropS.iw * cropS.scale) / 2;
+    cropS.y = (cropS.vp - cropS.ih * cropS.scale) / 2;
+    clampCrop(); paintCrop();
+    document.getElementById('cropZoom').value = 1;
+    cropS.ready = true;
+    document.getElementById('cropMask').hidden = false;
+    if (window.gsap) gsap.fromTo('.crop-panel', { scale: .96, opacity: 0 }, { scale: 1, opacity: 1, duration: .18, ease: 'power2.out' });
+  };
+  im.src = src;
+}
+
+function closeCrop(){
+  document.getElementById('cropMask').hidden = true;
+  cropS.ready = false;
+  document.getElementById('cropImg').src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  document.getElementById('avatarInput').value = '';
+}
+
+function setZoom(z){
+  var cx = cropS.vp / 2, cy = cropS.vp / 2;
+  var ix = (cx - cropS.x) / cropS.scale;
+  var iy = (cy - cropS.y) / cropS.scale;
+  cropS.scale = cropS.base * z;
+  cropS.x = cx - ix * cropS.scale;
+  cropS.y = cy - iy * cropS.scale;
+  clampCrop(); paintCrop();
+}
+
+(function initCrop(){
+  var stage = document.getElementById('cropStage');
+  var zoom = document.getElementById('cropZoom');
+  var drag = null;
+
+  document.getElementById('accAvatarBtn').addEventListener('click', function(){
+    document.getElementById('avatarInput').click();
+  });
+  document.getElementById('accAvatarReset').addEventListener('click', function(){
+    try { localStorage.removeItem(AVATAR_LS); } catch (e){}
+    applyAvatar('');
+  });
+  document.getElementById('avatarInput').addEventListener('change', function(){
+    var f = this.files && this.files[0];
+    if (!f) return;
+    if (!/^image\//.test(f.type)) return;
+    var fr = new FileReader();
+    fr.onload = function(){ openCrop(fr.result); };
+    fr.readAsDataURL(f);
+  });
+
+  stage.addEventListener('pointerdown', function(e){
+    drag = { x: e.clientX, y: e.clientY, ox: cropS.x, oy: cropS.y };
+    if (stage.setPointerCapture) stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove', function(e){
+    if (!drag) return;
+    cropS.x = drag.ox + (e.clientX - drag.x);
+    cropS.y = drag.oy + (e.clientY - drag.y);
+    clampCrop(); paintCrop();
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(t){
+    stage.addEventListener(t, function(){ drag = null; });
+  });
+  stage.addEventListener('wheel', function(e){
+    e.preventDefault();
+    setZoom(Math.min(3, Math.max(1, parseFloat(zoom.value) - e.deltaY * 0.0016)));
+    zoom.value = Math.min(3, Math.max(1, parseFloat(zoom.value) - 0));
+  }, { passive: false });
+  zoom.addEventListener('input', function(){ setZoom(Math.min(3, Math.max(1, parseFloat(this.value)))); });
+
+  document.getElementById('cropOk').addEventListener('click', function(){
+    var im = document.getElementById('cropImg');
+    if (!cropS.ready || !im.naturalWidth || im.naturalWidth < 2) return;
+    var c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    var s = cropS.vp / cropS.scale;
+    c.getContext('2d').drawImage(im, -cropS.x / cropS.scale, -cropS.y / cropS.scale, s, s, 0, 0, 256, 256);
+    var url = c.toDataURL('image/jpeg', 0.9);
+    try { localStorage.setItem(AVATAR_LS, url); } catch (e){}
+    applyAvatar(url);
+    closeCrop();
+  });
+  document.getElementById('cropCancel').addEventListener('click', closeCrop);
+  document.getElementById('cropClose').addEventListener('click', closeCrop);
+  document.getElementById('cropMask').addEventListener('click', function(e){
+    if (e.target === this) closeCrop();
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !document.getElementById('cropMask').hidden) closeCrop();
+  });
+})();
 railItems.forEach(function(btn){
   if (btn.id === 'railChats') return;
   btn.addEventListener('click', function(){
@@ -1542,7 +1927,8 @@ function showPane(name){
     requestAnimationFrame(function(){
       target.querySelectorAll('.seg').forEach(function(seg){ movePill(seg, false); });
     });
-    if (name === 'usage') renderUsage();
+    if (name === 'usage'){ renderUsage(); refreshBalance(); }
+    if (name === 'account') fillAccount();
   }
 }
 
@@ -1901,13 +2287,24 @@ var PRICE = {
     { name: 'kimi-k3.1-pro', in: 0.6, out: 2.5, ctx: '256K' },
     { name: 'kimi-k3.1-pro-highspeed', in: 1.2, out: 5, ctx: '256K' },
     { name: 'kimi-k3', in: 0.3, out: 1.2, ctx: '128K' }
+  ],
+  gemini: [
+    { name: 'gemini-4-hydrogen', in: 2, out: 10, ctx: '1M' },
+    { name: 'gemini-4-neon', in: 4, out: 20, ctx: '1M' }
   ]
 };
 
+/* 表内与花费统一按人民币展示；PRICE 里的价格按美元记录，展示时换算 */
+var FX = 7.41;
+
+function normModel(s){
+  return String(s == null ? '' : s).toLowerCase().replace(/[\s_]+/g, '-');
+}
+
 function priceOf(model){
-  var hit = null;
+  var hit = null, key = normModel(model);
   Object.keys(PRICE).forEach(function(p){
-    PRICE[p].forEach(function(m){ if (m.name === model) hit = m; });
+    PRICE[p].forEach(function(m){ if (normModel(m.name) === key) hit = m; });
   });
   return hit;
 }
@@ -1948,7 +2345,35 @@ function recordUsage(model, tin, tout){
   m.in += tin;
   m.out += tout;
   saveUsage(u);
+  bumpHistory(tin, tout, costOf(model, tin, tout));
   renderUsage();
+}
+
+/* 按天累计 token 与花费（美元），供「最近 30 天」统计使用 */
+var HIST_LS = 'wb.usage.hist.v1';
+
+function loadHist(){
+  try {
+    var h = JSON.parse(localStorage.getItem(HIST_LS) || '{}');
+    if (!h || typeof h !== 'object') return {};
+    Object.keys(h).forEach(function(d){
+      if (typeof h[d] === 'number') h[d] = { i: h[d], o: 0, c: 0 };   // 兼容旧版纯数字记录
+    });
+    return h;
+  } catch (e){ return {}; }
+}
+
+function bumpHistory(tin, tout, cost){
+  var h = loadHist();
+  var k = todayKey();
+  var rec = h[k] || (h[k] = { i: 0, o: 0, c: 0 });
+  rec.i += tin || 0;
+  rec.o += tout || 0;
+  rec.c += cost || 0;
+  var keys = Object.keys(h).sort();
+  var cut = keys.length > 400 ? keys[keys.length - 400] : null;
+  Object.keys(h).forEach(function(d){ if (cut && d < cut) delete h[d]; });
+  try { localStorage.setItem(HIST_LS, JSON.stringify(h)); } catch (e){}
 }
 
 function costOf(model, tin, tout){
@@ -1963,20 +2388,14 @@ function fmtTokens(n){
   return (n / 1e6).toFixed(1) + 'M';
 }
 function fmtCost(n){
-  if (!n) return '$0';
-  return n < 0.01 ? '$' + n.toFixed(4) : '$' + n.toFixed(3);
+  n = (n || 0) * FX;                 // 美元 → 人民币
+  if (!n) return '¥0';
+  return n < 0.01 ? '¥' + n.toFixed(4) : '¥' + n.toFixed(3);
 }
 
 function renderUsage(){
   var u = loadUsage();
-  document.getElementById('uReq').textContent = String(u.req);
-  document.getElementById('uTok').textContent = fmtTokens(u.in + u.out);
-  var total = 0;
-  Object.keys(u.models).forEach(function(k){
-    var m = u.models[k];
-    total += costOf(k, m.in, m.out);
-  });
-  document.getElementById('uCost').textContent = fmtCost(total);
+  render30();
 
   var body = document.getElementById('usageBody');
   var names = Object.keys(u.models);
@@ -1997,33 +2416,74 @@ function renderUsage(){
   }).join('');
 }
 
+/* ---------- 最近 30 天统计 ---------- */
+function dayKeyOf(d){
+  function p(n){ return (n < 10 ? '0' : '') + n; }
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+
+function fmtWan(n){
+  n = n || 0;
+  if (!n) return '0';
+  if (n >= 1e8) return (n / 1e8).toFixed(2).replace(/\.?0+$/, '') + ' 亿';
+  if (n >= 1e4){
+    var w = n / 1e4;
+    return (w >= 100 ? Math.round(w).toLocaleString('en-US') : (Math.round(w * 10) / 10).toLocaleString('en-US')) + ' 万';
+  }
+  return String(n);
+}
+
+function render30(){
+  var elIn = document.getElementById('r30In');
+  if (!elIn) return;
+  var hist = loadHist();
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  var i = 0, o = 0, c = 0, days = 0;
+  for (var k = 0; k < 30; k++){
+    var rec = hist[dayKeyOf(new Date(today.getTime() - k * 864e5))];
+    if (!rec) continue;
+    var tin = rec.i || 0, tout = rec.o || 0;
+    i += tin; o += tout; c += rec.c || 0;
+    if (tin + tout > 0) days++;
+  }
+  elIn.textContent = fmtWan(i);
+  document.getElementById('r30Out').textContent = fmtWan(o);
+  document.getElementById('r30Cost').textContent = '¥' + (c * FX).toFixed(2);
+  document.getElementById('r30Days').textContent = String(days);
+}
+
 function balStatusText(txt, cls){
   var el = document.getElementById('balStatus');
+  if (!el) return;
   el.textContent = txt || '';
   el.className = 'set-status' + (cls ? ' ' + cls : '');
 }
 
+function curSymbol(code){
+  var c = String(code || '').toUpperCase();
+  if (!c) return '';
+  if (c === 'CNY' || c === 'RMB') return '¥';
+  if (c === 'USD') return '$';
+  return c + ' ';
+}
+
 function refreshBalance(){
-  balStatusText(T('set.usage.querying'), 'run');
   var numEl = document.getElementById('balNum');
   var curEl = document.getElementById('balCur');
-  var subEl = document.getElementById('balSub');
+  if (!numEl || !curEl) return;
 
   chatConfig().then(function(cfg){
     if (!cfg){
       numEl.textContent = '—';
       numEl.classList.add('muted');
-      curEl.textContent = '';
-      balStatusText(T('set.usage.needkey'), 'err');
+      curEl.textContent = '¥';
       return;
     }
     var base = cfg.base.replace(/\/+$/, '');
-    subEl.textContent = base.replace(/^https?:\/\//, '');
     if (!/deepseek/i.test(base)){
       numEl.textContent = '—';
       numEl.classList.add('muted');
-      curEl.textContent = '';
-      balStatusText(T('set.usage.nobal'), '');
+      curEl.textContent = '¥';
       return;
     }
     var root = base.replace(/\/v1$/i, '');
@@ -2037,20 +2497,20 @@ function refreshBalance(){
         if (!info) throw new Error(LANG === 'en' ? 'no balance returned' : '未返回余额');
         numEl.textContent = info.total_balance;
         numEl.classList.remove('muted');
-        curEl.textContent = info.currency || '';
+        curEl.textContent = curSymbol(info.currency);
         balStatusText(T('set.usage.baldone'), 'ok');
         setTimeout(function(){ balStatusText(''); }, 2400);
       })
       .catch(function(err){
         numEl.textContent = '—';
         numEl.classList.add('muted');
-        curEl.textContent = '';
+        curEl.textContent = '¥';
         balStatusText(T('set.usage.balfail') + ' · ' + ((err && err.message) || ''), 'err');
       });
   });
 }
 
-document.getElementById('balBtn').addEventListener('click', refreshBalance);
+/* 顶部「充值」仅作视觉入口，未接任何后端与支付逻辑 */
 document.getElementById('usageClear').addEventListener('click', function(){
   saveUsage(emptyUsage());
   renderUsage();
@@ -2070,12 +2530,18 @@ var I18N = {
     'mod.plc.name':'Mod 名称占位',
     'mod.plc.desc':'简介占位：这里用一句话说明这个 Mod 改了什么，正式内容等替换。',
     'tag.玩法':'玩法','tag.优化':'优化','tag.界面':'界面','tag.世界':'世界','tag.前置':'前置','tag.全部':'全部',
-    'set.title':'设置','set.tab.general':'通用','set.tab.editor':'编辑器','set.tab.build':'构建','set.tab.models':'模型与价格','set.tab.usage':'用量与余额','set.tab.keys':'密钥','set.tab.about':'关于',
-    'set.models.title':'模型与价格','set.models.d':'美元 / 百万 token，参考价以服务商官网为准',
+    'set.title':'设置','set.tab.general':'通用','set.tab.editor':'编辑器','set.tab.build':'构建','set.tab.models':'模型与价格','set.tab.usage':'用量与余额','set.tab.keys':'密钥','set.tab.account':'账户','set.tab.about':'关于',
+    'set.acc.pwd':'密码','set.acc.pwd.btn':'改密码',
+    'set.acc.avatar':'头像','set.acc.avatar.btn':'上传头像','set.acc.avatar.reset':'重置',
+    'crop.title':'裁剪头像','crop.tip':'拖动调整位置，滑块缩放，输出 1:1 方形头像','crop.cancel':'取消','crop.ok':'确定',
+    'set.acc.devices':'登录的设备','set.acc.dev.name':'Windows 电脑','set.acc.dev.this':'这台','set.acc.dev.now':'现在在用',
+    'set.acc.logout':'退出登录','set.acc.logout.d':'记录都留在本机，下次登录回来就有','set.acc.logout.btn':'退出登录',
+    'set.models.title':'模型与价格','set.models.d':'人民币 / 百万 token，参考价以服务商官网为准',
     'set.models.col.model':'模型','set.models.col.in':'输入','set.models.col.out':'输出','set.models.col.ctx':'上下文',
     'set.models.setbtn':'设为默认','set.models.current':'当前默认','set.models.filled':'已填入默认模型，记得到密钥页保存',
     'set.usage.req':'今日请求','set.usage.tok':'今日 Token','set.usage.cost':'今日估算花费',
-    'set.usage.balance':'账户余额','set.usage.refresh':'查询余额','set.usage.querying':'查询中…',
+    'set.usage.balance':'余额','set.usage.recharge':'充值','set.usage.refresh':'查询余额','set.usage.querying':'查询中…',
+    'set.usage.r30':'最近 30 天','set.usage.r30.in':'输入','set.usage.r30.out':'输出','set.usage.r30.cost':'一共扣了','set.usage.r30.days':'用了','set.usage.r30.unit':'天',
     'set.usage.detail':'模型明细','set.usage.detail.d':'按本机浏览器的本地记录统计，不含服务商账单','set.usage.clear':'清空记录',
     'set.usage.cleared':'已清空本地用量','set.usage.baldone':'余额已更新',
     'set.usage.balfail':'查询失败','set.usage.needkey':'请先在密钥页保存 Key','set.usage.unqueried':'尚未查询余额','set.usage.noprovider':'未配置服务商',
@@ -2115,12 +2581,18 @@ var I18N = {
     'mod.plc.name':'Mod name placeholder',
     'mod.plc.desc':'Description placeholder: one line about what this mod changes.',
     'tag.玩法':'Gameplay','tag.优化':'Optimization','tag.界面':'UI','tag.世界':'World','tag.前置':'Library','tag.全部':'All',
-    'set.title':'Settings','set.tab.general':'General','set.tab.editor':'Editor','set.tab.build':'Build','set.tab.models':'Models & pricing','set.tab.usage':'Usage & balance','set.tab.keys':'API keys','set.tab.about':'About',
-    'set.models.title':'Models & pricing','set.models.d':'USD per 1M tokens, reference prices — check the provider site',
+    'set.title':'Settings','set.tab.general':'General','set.tab.editor':'Editor','set.tab.build':'Build','set.tab.models':'Models & pricing','set.tab.usage':'Usage & balance','set.tab.keys':'API keys','set.tab.account':'Account','set.tab.about':'About',
+    'set.acc.pwd':'Password','set.acc.pwd.btn':'Change',
+    'set.acc.avatar':'Avatar','set.acc.avatar.btn':'Upload','set.acc.avatar.reset':'Reset',
+    'crop.title':'Crop avatar','crop.tip':'Drag to move, slider to zoom — 1:1 square output','crop.cancel':'Cancel','crop.ok':'Apply',
+    'set.acc.devices':'Signed-in devices','set.acc.dev.name':'Windows PC','set.acc.dev.this':'This one','set.acc.dev.now':'In use now',
+    'set.acc.logout':'Log out','set.acc.logout.d':'Records stay on this device, back after signing in','set.acc.logout.btn':'Log out',
+    'set.models.title':'Models & pricing','set.models.d':'CNY per 1M tokens, reference prices — check the provider site',
     'set.models.col.model':'Model','set.models.col.in':'Input','set.models.col.out':'Output','set.models.col.ctx':'Context',
     'set.models.setbtn':'Use as default','set.models.current':'Current','set.models.filled':'Filled as default model — remember to save on the Keys page',
     'set.usage.req':'Requests today','set.usage.tok':'Tokens today','set.usage.cost':'Estimated cost today',
-    'set.usage.balance':'Account balance','set.usage.refresh':'Check balance','set.usage.querying':'Checking…',
+    'set.usage.balance':'Account balance','set.usage.recharge':'Top up','set.usage.refresh':'Check balance','set.usage.querying':'Checking…',
+    'set.usage.r30':'Last 30 days','set.usage.r30.in':'Input','set.usage.r30.out':'Output','set.usage.r30.cost':'Charged','set.usage.r30.days':'Used','set.usage.r30.unit':'days',
     'set.usage.detail':'Per-model detail','set.usage.detail.d':'Local records in this browser, not the provider bill','set.usage.clear':'Clear records',
     'set.usage.cleared':'Local usage cleared','set.usage.baldone':'Balance updated',
     'set.usage.balfail':'Check failed','set.usage.needkey':'Save an API key on the Keys page first','set.usage.unqueried':'Balance not checked yet','set.usage.noprovider':'No provider configured',
@@ -2576,6 +3048,7 @@ sendBtn.addEventListener('click', function(){
 renderList();
 renderArticle();
 sync();
+applyAvatar(loadAvatar());
 </script>
 </body>
 </html>

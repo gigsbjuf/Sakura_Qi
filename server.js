@@ -7,6 +7,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const url = require('url');
+const os = require('os');
 
 const ROOT = __dirname;
 const PORT = Number(process.argv[2] || process.env.PORT || 8080);
@@ -49,6 +50,15 @@ const server = http.createServer((req, res) => {
     return send(res, 400, 'Bad Request');
   }
   if (pathname === '/') pathname = '/index.html';
+
+  // 本机信息（账户页「登录的设备」用），仅本地服务提供
+  if (pathname === '/__host') {
+    return send(res, 200, JSON.stringify({
+      host: os.hostname(),
+      platform: os.platform(),
+      release: os.release(),
+    }), 'application/json; charset=utf-8');
+  }
 
   const filePath = path.join(ROOT, pathname);
   if (!filePath.startsWith(ROOT)) return send(res, 403, 'Forbidden');
