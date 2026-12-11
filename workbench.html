@@ -366,6 +366,64 @@
   .wd-field{display:grid;gap:5px;font-size:12px;color:#8a8a94;}
   .wd-field input,.wd-field select{width:100%;}
   .wd-ft{display:flex;gap:8px;justify-content:flex-end;padding:12px 14px;}
+  /* ask：同一次问答可含多题，支持多选与自定义回答 */
+  .ask-q{gap:7px;}
+  .ask-hd{font-size:11.5px;font-weight:600;color:#7d92ee;letter-spacing:.02em;}
+  .ask-q-t{font-size:13px;color:#3c3c46;line-height:1.55;}
+  .ask-opts{display:grid;gap:6px;}
+  .ask-opt{
+    display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;cursor:pointer;
+    border:1px solid #e8e8f0;border-radius:10px;background:#fff;padding:9px 11px;font:inherit;
+    transition:border-color .14s,background .14s;
+  }
+  .ask-opt:hover{border-color:#cdd6f8;background:#f8faff;}
+  .ask-opt .ask-dot{
+    flex:none;width:14px;height:14px;margin-top:2px;border:1.5px solid #cfcfda;border-radius:4px;background:#fff;
+  }
+  .ask-opt.on{border-color:#8fa4f8;background:#f2f5ff;}
+  .ask-opt.on .ask-dot{border-color:#3f63f5;background:#3f63f5;box-shadow:inset 0 0 0 2px #fff;}
+  .ask-txt{display:grid;gap:2px;min-width:0;}
+  .ask-t{font-size:13px;color:#2b2b33;line-height:1.45;}
+  .ask-opt.on .ask-t{color:#3f63f5;}
+  .ask-d{font-size:11.5px;color:#8a8a94;line-height:1.45;}
+  .ask-custom{width:100%;margin-top:2px;}
+  .wd-box.used .ask-opt{pointer-events:none;}
+  /* 审批 */
+  .wd-box.approve .wd-ft{padding-top:10px;}
+  .wd-box[data-used] .acc-btn{pointer-events:none;}
+  /* 待办清单 */
+  .td-cnt{margin-left:8px;font-weight:500;font-size:11.5px;color:#9a9aa4;font-variant-numeric:tabular-nums;}
+  .td-list{padding:8px 14px 12px;display:grid;gap:7px;}
+  .td-row{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:#4a4a55;line-height:1.5;}
+  .td-dot{
+    flex:none;width:13px;height:13px;margin-top:2px;border:1.5px solid #d4d4de;border-radius:50%;background:#fff;position:relative;
+  }
+  .td-row.doing .td-dot{border-color:#7d92ee;box-shadow:inset 0 0 0 3px #e8edff;}
+  .td-row.done .td-dot{border-color:#5ac07a;background:#5ac07a;}
+  .td-row.done .td-dot::after{
+    content:'';position:absolute;left:3.4px;top:1px;width:4px;height:7px;
+    border:solid #fff;border-width:0 1.6px 1.6px 0;transform:rotate(42deg);
+  }
+  .td-row.done .td-t{color:#a0a0a8;text-decoration:line-through;}
+  /* 产物卡片 */
+  .file-list{padding:6px 10px 10px;display:grid;gap:4px;}
+  .file-row{
+    display:flex;gap:10px;align-items:center;padding:8px 8px;border-radius:9px;text-decoration:none;color:inherit;
+  }
+  .file-row:hover{background:#f4f6ff;}
+  .file-row .mf{display:grid;gap:2px;min-width:0;}
+  .file-row .mf-name{font-size:12.5px;color:#2b2b33;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .file-row .mf-size{font-size:11px;color:#9a9aa4;}
+  /* 提示块 */
+  .wd-note{
+    margin-top:14px;padding:9px 12px;border-radius:10px;background:#f4f6ff;color:#5f6b96;
+    font-size:12px;line-height:1.6;border:1px solid #e7ecff;
+  }
+  /* 上下文压缩提示 */
+  .ctx-chip{
+    margin:6px auto 14px;width:max-content;padding:5px 12px;border-radius:999px;
+    background:#f2f2f6;color:#8a8a94;font-size:11.5px;
+  }
   .wd-wait{padding:9px 2px 0;font-size:11.5px;color:#a0a0a8;}
   .wd-wait b{font-weight:600;color:#7d92ee;font-variant-numeric:tabular-nums;}
   .wd-wait.off{color:#b6b6be;}
@@ -1680,6 +1738,22 @@ function splitOptions(raw){
 function normWidget(w){
   if (!w) return null;
   var t = String(w.type || '').toLowerCase();
+  if (t === 'ask' || t === 'questions' || t === 'question'){
+    var qs = (w.questions || []).slice(0, 4).map(function(q, qi){
+      return {
+        id: String(q.id || ('q' + qi)),
+        header: String(q.header || ''),
+        question: String(q.question || q.q || ''),
+        options: (q.options || []).slice(0, 8).map(function(o){
+          if (typeof o === 'string') return { label: o, description: '' };
+          return { label: String(o.label || ''), description: String(o.description || o.desc || '') };
+        }).filter(function(o){ return o.label; }),
+        multi: !!q.multi_select,
+        custom: q.allow_custom !== false
+      };
+    }).filter(function(q){ return q.question || q.options.length; });
+    return qs.length ? { type: 'ask', questions: qs } : null;
+  }
   if (t === 'options' || t === 'option'){
     var items = (w.items || w.options || []).slice(0, 8).map(function(o){
       if (typeof o === 'string') return { label: o, desc: '' };
@@ -1709,7 +1783,56 @@ function normWidget(w){
     }).filter(function(f){ return f.name; });
     return fs.length ? { type: 'form', title: String(w.title || ''), fields: fs, submit: String(w.submit || '提交') } : null;
   }
+  if (t === 'approve' || t === 'approval'){
+    var av = w.options || [];
+    var pick0 = function(i, dft){
+      var o = av[i];
+      if (!o) return dft;
+      return String(typeof o === 'string' ? o : (o.label || o.value || dft));
+    };
+    return {
+      type: 'approve',
+      title: String(w.title || w.command || w.text || ''),
+      body: String(w.body || w.desc || w.command || ''),
+      scope: String(w.scope || w.tool || w.title || ''),
+      allow: pick0(0, '允许一次'),
+      always: pick0(1, '总是允许'),
+      deny: pick0(2, '拒绝')
+    };
+  }
+  if (t === 'todo' || t === 'tasks'){
+    var ti = (w.items || []).slice(0, 12).map(function(o){
+      if (typeof o === 'string') return { t: o, s: 'pending' };
+      var st0 = String(o.status || o.state || 'pending').toLowerCase();
+      if (st0 === 'done' || st0 === 'completed') st0 = 'done';
+      else if (st0 === 'doing' || st0 === 'active' || st0 === 'in_progress') st0 = 'doing';
+      else st0 = 'pending';
+      return { t: String(o.text || o.title || o.label || ''), s: st0 };
+    }).filter(function(x){ return x.t; });
+    return ti.length ? { type: 'todo', title: String(w.title || ''), items: ti } : null;
+  }
+  if (t === 'files' || t === 'deliverables' || t === 'artifacts'){
+    var fi = (w.items || w.files || []).slice(0, 8).map(function(o){
+      if (typeof o === 'string') return { name: o, size: 0, url: '', kind: '' };
+      return {
+        name: String(o.name || o.file || '未命名文件'),
+        size: Number(o.size || 0),
+        url: String(o.url || ''),
+        kind: String(o.kind || o.ext || '')
+      };
+    }).filter(function(x){ return x.name; });
+    return fi.length ? { type: 'files', title: String(w.title || '产物'), items: fi } : null;
+  }
+  if (t === 'note' || t === 'notice'){
+    var nt = String(w.text || w.body || '').trim();
+    return nt ? { type: 'note', text: nt } : null;
+  }
   return null;
+}
+
+/* 只展示、不需要用户回答的容器 */
+function displayOnly(w){
+  return w && (w.type === 'todo' || w.type === 'files' || w.type === 'note');
 }
 
 function parseReply(raw){
@@ -1741,15 +1864,35 @@ function wstateCheck(m){
   if (st.status === 'wait' && st.deadline && Date.now() >= st.deadline) st.status = 'expired';
   return st;
 }
+/* 总是允许的规则：按 scope 记住，后续同类审批自动放行 */
+var ALLOW_LS = 'wb.allow.v1';
+function allowRules(){
+  try { return JSON.parse(localStorage.getItem(ALLOW_LS) || '{}') || {}; } catch (e){ return {}; }
+}
+function allowAdd(scope){
+  var r = allowRules();
+  r[scope] = Date.now();
+  try { localStorage.setItem(ALLOW_LS, JSON.stringify(r)); } catch (e){}
+}
+
 /* 流式结束：把容器解析结果落在消息上，并开始 60 秒心跳 */
 function finalizeWidgets(msg){
   var p = parseReply(msg.text || '');
   msg.wtext = p.text;
   msg.widgets = p.widgets || null;
   if (!msg.widgets) return;
+  var askable = msg.widgets.some(function(w){ return !displayOnly(w); });
+  if (!askable) return;
   var st = msg.wstate || { status: 'wait', values: {} };
   if (st.status !== 'done' && st.status !== 'cancelled') st.status = 'wait';
   if (!st.deadline) st.deadline = Date.now() + WAIT_MS;
+  var rules = allowRules();
+  var autoW = msg.widgets.filter(function(w){ return w.type === 'approve' && w.scope && rules[w.scope]; })[0];
+  if (autoW){
+    st.status = 'done';
+    st.act = 'allow';
+    st.auto = true;
+  }
   msg.wstate = st;
 }
 function waitHTML(st){  if (st.status === 'wait') return '<div class="wd-wait">等待回复 <b data-left>' + Math.max(0, Math.ceil((st.deadline - Date.now()) / 1000)) + '</b> 秒后自动跳过</div>';
@@ -1761,13 +1904,18 @@ function waitHTML(st){  if (st.status === 'wait') return '<div class="wd-wait">�
 function widgetsHTML(m){
   var st = wstateCheck(m);
   var dead = (st.status === 'expired' || st.status === 'done' || st.status === 'cancelled');
-  var html = '';
-  (m.widgets || []).forEach(function(w){
-    if (w.type === 'options') html += optionsHTML(w.items, dead ? st.picked : -1, dead);
-    else if (w.type === 'confirm') html += confirmHTML(w, dead);
-    else if (w.type === 'form') html += formHTML(w, st, dead);
+  var html = '', askable = false;
+  (m.widgets || []).forEach(function(w, wi){
+    if (w.type === 'options'){ askable = true; html += optionsHTML(w.items, dead ? st.picked : -1, dead); }
+    else if (w.type === 'confirm'){ askable = true; html += confirmHTML(w, dead); }
+    else if (w.type === 'form'){ askable = true; html += formHTML(w, st, dead); }
+    else if (w.type === 'ask'){ askable = true; html += askHTML(w, st, dead); }
+    else if (w.type === 'approve'){ askable = true; html += approveHTML(w, st, dead, wi); }
+    else if (w.type === 'todo') html += todoHTML(w);
+    else if (w.type === 'files') html += filesHTML(w);
+    else if (w.type === 'note') html += noteHTML(w);
   });
-  return html + waitHTML(st);
+  return html + (askable ? waitHTML(st) : '');
 }
 
 function optionsHTML(opts, picked, forceUsed){
@@ -1812,6 +1960,88 @@ function formHTML(w, st, dead){
     '<div class="wd-fields">' + fields + '</div>' +
     '<div class="wd-ft"><button class="acc-btn primary" data-act="submit"' + (dead ? ' disabled' : '') + '>' + escapeHTML(w.submit) + '</button></div>' +
   '</div>';
+}
+
+/* dsh 式问答：一个问题对象数组，支持多选与自定义回答 */
+function askHTML(w, st, dead){
+  var ans = (st && st.answers) || [];
+  var pick = {};
+  ans.forEach(function(a){ pick[a.id] = a; });
+
+  var qs = (w.questions || []).map(function(q){
+    var a = pick[q.id] || {};
+    var sel = a.selected || [];
+    var rows = (q.options || []).map(function(o){
+      var on = sel.indexOf(o.label) >= 0;
+      return '<button type="button" class="ask-opt' + (on ? ' on' : '') + '" data-qid="' + escapeHTML(q.id) + '" data-val="' + escapeHTML(o.label) + '"' + (dead ? ' disabled' : '') + '>' +
+        '<span class="ask-dot"></span>' +
+        '<span class="ask-txt"><span class="ask-t">' + escapeHTML(o.label) + '</span>' +
+          (o.description ? '<span class="ask-d">' + escapeHTML(o.description) + '</span>' : '') +
+        '</span></button>';
+    }).join('');
+    var custom = q.custom
+      ? '<input class="set-input ask-custom" data-qid="' + escapeHTML(q.id) + '" value="' + escapeHTML(a.custom || '') + '" placeholder="其他回答（可留空）"' + (dead ? ' disabled' : '') + '>'
+      : '';
+    return '<div class="wd-field ask-q" data-qid="' + escapeHTML(q.id) + '" data-multi="' + (q.multi ? '1' : '0') + '">' +
+      (q.header ? '<span class="ask-hd">' + escapeHTML(q.header) + '</span>' : '') +
+      (q.question ? '<span class="ask-q-t">' + escapeHTML(q.question) + '</span>' : '') +
+      (rows ? '<div class="ask-opts">' + rows + '</div>' : '') +
+      custom +
+    '</div>';
+  }).join('');
+
+  return '<div class="wd-box' + (dead ? ' used' : '') + '">' +
+    '<div class="wd-fields">' + qs + '</div>' +
+    '<div class="wd-ft"><button class="acc-btn primary" data-act="answer"' + (dead ? ' disabled' : '') + '>提交</button></div>' +
+  '</div>';
+}
+
+/* 审批：允许一次 / 总是允许 / 拒绝（always 会记住规则） */
+function approveHTML(w, st, dead, wi){
+  var act = st.act || '';
+  var cls = function(k){ return 'acc-btn' + ((act === k || (!act && k === 'allow')) ? ' primary' : ''); };
+  return '<div class="wd-box approve" data-wi="' + (wi || 0) + '"' + (dead ? ' data-used="1"' : '') + '>' +
+    (w.title ? '<div class="wd-hd">' + escapeHTML(w.title) + '</div>' : '') +
+    (w.body ? '<div class="wd-bd">' + escapeHTML(w.body) + '</div>' : '') +
+    (st.auto ? '<div class="wd-wait">已按「总是允许」规则自动通过</div>' : '') +
+    '<div class="wd-ft">' +
+      '<button class="' + cls('deny') + '" data-act="approve" data-val="deny"' + (dead ? ' disabled' : '') + '>' + escapeHTML(w.deny) + '</button>' +
+      '<button class="' + cls('always') + '" data-act="approve" data-val="always"' + (dead ? ' disabled' : '') + '>' + escapeHTML(w.always) + '</button>' +
+      '<button class="' + cls('allow') + '" data-act="approve" data-val="allow"' + (dead ? ' disabled' : '') + '>' + escapeHTML(w.allow) + '</button>' +
+    '</div>' +
+  '</div>';
+}
+
+/* 待办清单：只展示进度 */
+function todoHTML(w){
+  var rows = w.items.map(function(it){
+    return '<div class="td-row ' + it.s + '"><span class="td-dot"></span><span class="td-t">' + escapeHTML(it.t) + '</span></div>';
+  }).join('');
+  var done = w.items.filter(function(it){ return it.s === 'done'; }).length;
+  return '<div class="wd-box todo">' +
+    '<div class="wd-hd">' + escapeHTML(w.title || '待办') + '<span class="td-cnt">' + done + '/' + w.items.length + '</span></div>' +
+    '<div class="td-list">' + rows + '</div>' +
+  '</div>';
+}
+
+/* 产物卡片 */
+function filesHTML(w){
+  var rows = w.items.map(function(f){
+    var meta = [f.kind ? f.kind.toUpperCase() : '', f.size ? fmtSize(f.size) : ''].filter(Boolean).join(' · ');
+    var inner = FILE_ICON + '<div class="mf"><div class="mf-name">' + escapeHTML(f.name) + '</div>' +
+      (meta ? '<div class="mf-size">' + escapeHTML(meta) + '</div>' : '') + '</div>';
+    return f.url
+      ? '<a class="file-row" href="' + escapeHTML(f.url) + '" target="_blank" rel="noopener">' + inner + '</a>'
+      : '<div class="file-row">' + inner + '</div>';
+  }).join('');
+  return '<div class="wd-box files">' +
+    '<div class="wd-hd">' + escapeHTML(w.title || '产物') + '</div>' +
+    '<div class="file-list">' + rows + '</div>' +
+  '</div>';
+}
+
+function noteHTML(w){
+  return '<div class="wd-note">' + escapeHTML(w.text) + '</div>';
 }
 
 /* 兜底：模型只用「1. 2. 3. 选一个数字」时，把清单转成选项 */
@@ -3707,8 +3937,19 @@ function wCallId(s, mi, wi){
   return 'call_' + String(s.id).replace(/[^a-zA-Z0-9]/g, '') + '_' + mi + '_' + wi;
 }
 
-/* 容器 → 一次 ask_user_question 调用的参数（与 dsh 的问答工具同构） */
-function widgetQuestion(w, wi){
+/* 容器 → 一次 ask_user_question 调用的 questions（与 dsh 的问答工具同构） */
+function widgetQuestions(w, wi){
+  if (w.type === 'ask'){
+    return w.questions.map(function(q){
+      var o = { id: q.id, header: q.header, question: q.question, options: q.options };
+      if (q.multi) o.multi_select = true;
+      if (!q.custom) o.allow_custom = false;
+      return o;
+    });
+  }
+  if (w.type === 'approve'){
+    return [{ id: 'q' + wi, header: '审批', question: w.title, options: [{ label: w.allow, description: '' }, { label: w.always, description: '以后同类操作不再询问' }, { label: w.deny, description: '' }] }];
+  }
   var q = { id: 'q' + wi, header: '', question: '', options: [] };
   if (w.type === 'options'){
     q.header = '选择';
@@ -3722,28 +3963,61 @@ function widgetQuestion(w, wi){
     q.question = w.title || '';
     q.fields = w.fields.map(function(f){ return { name: f.name, label: f.label, type: f.type, options: f.options }; });
   }
-  return q;
+  return [q];
 }
 
-function widgetAnswer(w, st, wi){
-  var a = { id: 'q' + wi };
-  if (w.type === 'form'){ a.values = st.values || {}; return a; }
-  if (w.type === 'options'){
-    a.selected = [w.items[st.picked] ? w.items[st.picked].label : ''];
-    return a;
+function widgetAnswers(w, st, wi){
+  if (w.type === 'ask'){
+    var map = {};
+    (st.answers || []).forEach(function(a){ map[a.id] = a; });
+    return w.questions.map(function(q){
+      var a = map[q.id] || {};
+      return { id: q.id, selected: a.selected || [], custom: a.custom || '' };
+    });
   }
-  if (w.type === 'confirm'){ a.selected = [st.act === 'ok' ? w.ok : w.cancel]; return a; }
-  return a;
+  var a = { id: 'q' + wi };
+  if (w.type === 'approve'){
+    a.selected = [st.act === 'deny' ? w.deny : (st.act === 'always' ? w.always : w.allow)];
+    return [a];
+  }
+  if (w.type === 'form'){ a.values = st.values || {}; return [a]; }
+  if (w.type === 'options'){ a.selected = [w.items[st.picked] ? w.items[st.picked].label : '']; return [a]; }
+  if (w.type === 'confirm'){ a.selected = [st.act === 'ok' ? w.ok : w.cancel]; return [a]; }
+  return [a];
+}
+
+/* 长对话压缩：保留 system 与最近若干轮，中间按用户消息边界切开 */
+var CTX_MAX = 26;
+function compactOut(out){
+  out.trimDropped = 0;
+  if (out.length <= CTX_MAX || out[0].role !== 'system') return out;
+  var cut = -1;
+  for (var i = out.length - 22; i < out.length - 10; i++){
+    if (i > 1 && out[i].role === 'user'){ cut = i; break; }
+  }
+  if (cut < 0) return out;
+  var dropped = cut - 1;
+  var res = [out[0], { role: 'user', content: '【上下文已压缩】此前 ' + dropped + ' 条消息已省略，以下是最近的对话，请在此基础上继续。' }].concat(out.slice(cut));
+  res.trimDropped = dropped;
+  return res;
 }
 
 function buildMessages(s){
   var sys = '你是 Minecraft Mod 开发助手。回答简洁直接，代码与配置要能直接粘贴使用；涉及文件路径时按 Fabric / Forge 常见结构给出。' +
-    '\n\n需要用户点选或填参数时，不要用「1. 2. 3. 请回复数字」，而是在正文末尾追加一个 widget 代码块，里面是一个 JSON 对象（或数组）。三种类型：' +
+    '\n\n需要用户点选或填参数时，不要用「1. 2. 3. 请回复数字」，而是在正文末尾追加一个 widget 代码块，里面是一个 JSON 对象（或数组）。可用类型：' +
+    '\n```widget\n{"type":"ask","questions":[{"id":"loader","header":"加载器","question":"用哪个加载器？","options":[{"label":"Fabric","description":"轻量、启动快"},{"label":"Forge","description":"生态更全"}],"multi_select":false}]}\n```' +
     '\n```widget\n{"type":"options","items":[{"label":"选项文字","desc":"可选说明"}]}\n```' +
     '\n```widget\n{"type":"confirm","title":"一句话标题","body":"影响说明","ok":"确认按钮文字","cancel":"取消"}\n```' +
     '\n```widget\n{"type":"form","title":"一句话标题","fields":[{"name":"modid","label":"Mod ID","placeholder":"my_mod"},{"name":"loader","label":"加载器","type":"select","options":["Fabric","Forge"]}],"submit":"生成"}\n```' +
-    '\n容器会被渲染成一次 ask_user_question 调用，用户的选择以工具结果返回，你应当接着当前这一步继续，不要重新开场或复述原文。' +
-    '\n选项 2-6 个，表单字段不超过 4 个，一次回复最多用一个容器；容器 60 秒无人回复会被标记为跳过。';
+    '\nask 是首选的问答形态：questions 里可放 1-4 个问题，每题有稳定的 id、可选 header、问题正文、options（label + 一句话 description）；multi_select 为 true 时用户可多选，用户还能在输入框写自定义回答（结果里以 custom 返回）。' +
+    '\n要执行有副作用的操作（跑命令、改文件、推送）前先问一次审批，scope 用稳定的短标识，用户选「总是允许」后同类操作不再问：' +
+    '\n```widget\n{"type":"approve","title":"运行 gradlew build","body":"会编译并生成 jar，约 40 秒","scope":"run_build"}\n```' +
+    '\n多步任务可以贴进度清单，只展示、不需要回答：' +
+    '\n```widget\n{"type":"todo","title":"进度","items":[{"text":"建目录结构","status":"done"},{"text":"写方块类","status":"doing"},{"text":"注册模型","status":"pending"}]}\n```' +
+    '\n产出文件时给产物卡片，只展示：' +
+    '\n```widget\n{"type":"files","title":"产物","items":[{"name":"mymod-1.0.0.jar","kind":"jar","size":204800,"url":""}]}\n```' +
+    '\n容器会被渲染成一次 ask_user_question 调用，用户的选择以工具结果返回（形如 {"answers":[{"id":"loader","selected":["Fabric"],"custom":""}]}），你应当接着当前这一步继续，不要重新开场或复述原文。' +
+    '\n选项 2-6 个，表单字段不超过 4 个，一次回复最多用一个容器；需要回答的容器 60 秒无人回复会被标记为跳过；todo / files 这类纯展示容器不算等待。';
   var out = [{ role: 'system', content: sys }];
   var last = s.msgs.length - 1;
 
@@ -3759,12 +4033,17 @@ function buildMessages(s){
     if (m.streaming || !m.text) return;
 
     var body = (m.wtext != null) ? m.wtext : m.text;
-    var ws = m.widgets || [];
+    var ws = (m.widgets || []).filter(function(w){ return !displayOnly(w); });
     var st = m.wstate || { status: 'idle' };
     var answered = (st.status === 'done');
 
     if (!ws.length){
-      out.push({ role: 'assistant', content: body });
+      var extra = (m.widgets || []).map(function(w){
+        if (w.type === 'todo') return '【进度清单】' + w.items.map(function(i){ return i.t + '(' + i.s + ')'; }).join('、');
+        if (w.type === 'files') return '【产物】' + w.items.map(function(f){ return f.name; }).join('、');
+        return '';
+      }).filter(Boolean).join('\n');
+      out.push({ role: 'assistant', content: (body || '') + (extra ? (body ? '\n\n' : '') + extra : '') });
       return;
     }
 
@@ -3783,15 +4062,14 @@ function buildMessages(s){
       return {
         id: wCallId(s, mi, wi),
         type: 'function',
-        function: { name: 'ask_user_question', arguments: JSON.stringify({ questions: [widgetQuestion(w, wi)] }) }
+        function: { name: 'ask_user_question', arguments: JSON.stringify({ questions: widgetQuestions(w, wi) }) }
       };
     });
     out.push({ role: 'assistant', content: body, tool_calls: calls });
 
     if (answered){
-      var ans2 = ws.map(function(w, wi){ return widgetAnswer(w, st, wi); });
       ws.forEach(function(w, wi){
-        out.push({ role: 'tool', tool_call_id: calls[wi].id, content: JSON.stringify({ answers: [ans2[wi]] }) });
+        out.push({ role: 'tool', tool_call_id: calls[wi].id, content: JSON.stringify({ answers: widgetAnswers(w, st, wi) }) });
       });
     } else if (mi < last || st.status === 'expired' || st.status === 'cancelled'){
       ws.forEach(function(w, wi){
@@ -3804,7 +4082,7 @@ function buildMessages(s){
       });
     }
   });
-  return out;
+  return compactOut(out);
 }
 
 function setStreamingUI(on){
@@ -3824,6 +4102,21 @@ function paintAssistant(s, msg){
   el.innerHTML = assistantInner(msg);
 }
 
+/* 上下文压缩提示条 */
+function showCtxChip(n){
+  if (!n) return;
+  var el = document.getElementById('ctxChip');
+  if (!el){
+    el = document.createElement('div');
+    el.id = 'ctxChip';
+    el.className = 'ctx-chip';
+    var sc = document.getElementById('scroll');
+    sc.insertBefore(el, article);
+  }
+  el.textContent = '上下文已压缩 · 省略 ' + n + ' 条历史';
+  el.hidden = false;
+}
+
 function streamReply(s, msg){
   setStreamingUI(true);
   var cfgModel = '', usageInfo = null, inChars = 0;
@@ -3838,6 +4131,7 @@ function streamReply(s, msg){
     }
     cfgModel = cfg.model || '';
     var msgs = buildMessages(s);
+    showCtxChip(msgs.trimDropped);
     inChars = msgs.reduce(function(n, m){ return n + String(m.content || '').length; }, 0);
     chatAbort = new AbortController();
     return fetch(cfg.base + '/chat/completions', {
@@ -3920,6 +4214,12 @@ function streamReply(s, msg){
     setStreamingUI(false);
     sync();
     saveSess();
+    if (msg.wstate && msg.wstate.auto && !msg.autoFired){
+      msg.autoFired = true;
+      setTimeout(function(){
+        if (s.msgs[s.msgs.length - 1] === msg) continueTurn(s);
+      }, 450);
+    }
   });
 }
 
@@ -3979,6 +4279,22 @@ article.addEventListener('click', function(e){
     return;
   }
 
+  /* ask 容器：多选/自定义回答用本地点选，最后统一提交 */
+  var ao = e.target.closest ? e.target.closest('.ask-opt') : null;
+  if (ao){
+    var hitA = hostMsg(ao);
+    if (!hitA || !hitA.msg) return;
+    var stA = wstateCheck(hitA.msg);
+    if (stA.status === 'done' || stA.status === 'expired' || stA.status === 'cancelled') return;
+    var qEl = ao.closest('.ask-q');
+    var multi = qEl && qEl.getAttribute('data-multi') === '1';
+    if (!multi){
+      qEl.querySelectorAll('.ask-opt').forEach(function(x){ x.classList.remove('on'); });
+    }
+    ao.classList.toggle('on');
+    return;
+  }
+
   var act = e.target.closest ? e.target.closest('[data-act]') : null;
   if (!act) return;
   var wbox = act.closest('.wd-box');
@@ -4006,6 +4322,43 @@ article.addEventListener('click', function(e){
     if (!Object.keys(vals).length) return;
     st.status = 'done';
     st.values = vals;
+    hit.msg.wstate = st;
+    paintAssistant(hit.s, hit.msg);
+    saveSess();
+    continueTurn(hit.s);
+    return;
+  }
+
+  if (kind === 'approve'){
+    var val = act.getAttribute('data-val') || 'allow';
+    var wv = (hit.msg.widgets || [])[Number(wbox.getAttribute('data-wi'))] || {};
+
+    st.status = 'done';
+    st.act = val;
+    if (val === 'always' && wv.scope){
+      allowAdd(wv.scope);
+    }
+    hit.msg.wstate = st;
+    paintAssistant(hit.s, hit.msg);
+    saveSess();
+    continueTurn(hit.s);
+    return;
+  }
+
+  if (kind === 'answer'){
+    var answers = [];
+    wbox.querySelectorAll('.ask-q').forEach(function(qEl){
+      var qid = qEl.getAttribute('data-qid');
+      var selected = [];
+      qEl.querySelectorAll('.ask-opt.on').forEach(function(x){ selected.push(x.getAttribute('data-val')); });
+      var ci = qEl.querySelector('.ask-custom');
+      var custom = ci ? String(ci.value || '').trim() : '';
+      if (!selected.length && !custom) return;
+      answers.push({ id: qid, selected: selected, custom: custom });
+    });
+    if (!answers.length) return;
+    st.status = 'done';
+    st.answers = answers;
     hit.msg.wstate = st;
     paintAssistant(hit.s, hit.msg);
     saveSess();
