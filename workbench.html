@@ -666,6 +666,10 @@
   .acc-btn:hover{background:#dfdfe6;}
   .acc-btn.danger{color:#d9503f;}
   .acc-btn.danger:hover{background:#f6e2df;}
+  .acc-mail-edit .set-input{flex:1;min-width:0;}
+  .acc-mail-edit .set-input.bad{outline:1px solid #e0644d;}
+  .acc-btn.primary{background:#3f6bff;color:#fff;}
+  .acc-btn.primary:hover{background:#3560ef;}
   .acc-sec{margin:20px 0 0;font-size:13px;font-weight:600;color:#26262b;}
   .acc-dev{display:flex;align-items:center;gap:14px;margin-top:10px;}
   .acc-dev-ico{
@@ -1260,7 +1264,21 @@
                 <div class="acc-lb">
                   <div class="t" data-i18n="set.acc.pwd">密码</div>
                 </div>
-                <button class="acc-btn" id="accPwdBtn" data-i18n="set.acc.pwd.btn">改密码</button>
+                <button class="acc-btn" id="accPwdBtn" data-i18n="set.acc.pwd.btn">更改密码</button>
+              </div>
+              <div class="acc-row">
+                <div class="acc-lb">
+                  <div class="t" data-i18n="set.acc.mail">邮箱</div>
+                  <div class="d" id="accMailVal">—</div>
+                </div>
+                <button class="acc-btn" id="accMailBtn" data-i18n="set.acc.mail.btn">更改邮箱</button>
+              </div>
+              <div class="acc-row acc-mail-edit" id="accMailEdit" hidden>
+                <input class="set-input" id="accMailInput" type="email" placeholder="name@example.com" data-i18n-ph="set.acc.mail.ph">
+                <div class="acc-avatar-ctl">
+                  <button class="acc-btn" id="accMailCancel" data-i18n="crop.cancel">取消</button>
+                  <button class="acc-btn primary" id="accMailSave" data-i18n="crop.ok">确定</button>
+                </div>
               </div>
               <div class="acc-row">
                 <div class="acc-lb">
@@ -1998,6 +2016,7 @@ function fillAccount(){
   if (mailEl) mailEl.textContent = name;
   if (avEl) avEl.textContent = (name.charAt(0) || 'A').toUpperCase();
   applyAvatar(loadAvatar());
+  renderMail();
 
   var dev = detectDevice();
   var nameEl = document.getElementById('accDevName');
@@ -2042,6 +2061,54 @@ function detectDevice(){
 
 var accLogoutBtn = document.getElementById('accLogout');
 if (accLogoutBtn) accLogoutBtn.addEventListener('click', doLogout);
+
+/* ===== 账户：邮箱 ===== */
+var MAIL_LS = 'wb.mail.v1';
+function accountName(){
+  var n = 'admin';
+  try { n = localStorage.getItem('loggedInUser') || 'admin'; } catch (e){}
+  return n;
+}
+function loadMail(){
+  try { return localStorage.getItem(MAIL_LS) || ''; } catch (e){ return ''; }
+}
+function renderMail(){
+  var el = document.getElementById('accMailVal');
+  if (!el) return;
+  el.textContent = loadMail() || (LANG === 'en' ? 'None' : '暂无');
+}
+(function bindMail(){
+  var btn = document.getElementById('accMailBtn');
+  var edit = document.getElementById('accMailEdit');
+  var inp = document.getElementById('accMailInput');
+  if (!btn || !edit || !inp) return;
+  btn.addEventListener('click', function(){
+    inp.value = loadMail();
+    inp.classList.remove('bad');
+    edit.hidden = false;
+    inp.focus();
+  });
+  document.getElementById('accMailCancel').addEventListener('click', function(){
+    edit.hidden = true;
+  });
+  document.getElementById('accMailSave').addEventListener('click', function(){
+    var v = inp.value.trim();
+    if (v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){
+      inp.classList.add('bad');
+      inp.focus();
+      return;
+    }
+    try {
+      if (v) localStorage.setItem(MAIL_LS, v); else localStorage.removeItem(MAIL_LS);
+    } catch (e){}
+    edit.hidden = true;
+    renderMail();
+  });
+  inp.addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ e.preventDefault(); document.getElementById('accMailSave').click(); }
+    if (e.key === 'Escape'){ edit.hidden = true; }
+  });
+})();
 
 /* ---------- 头像：上传 + 1:1 裁剪 ---------- */
 var AVATAR_LS = 'wb.avatar.v1';
@@ -3081,7 +3148,8 @@ var I18N = {
     'mod.plc.desc':'简介占位：这里用一句话说明这个 Mod 改了什么，正式内容等替换。',
     'tag.玩法':'玩法','tag.优化':'优化','tag.界面':'界面','tag.世界':'世界','tag.前置':'前置','tag.全部':'全部',
     'set.title':'设置','set.tab.general':'通用','set.tab.editor':'编辑器','set.tab.build':'构建','set.tab.models':'模型与价格','set.tab.usage':'用量与余额','set.tab.keys':'密钥','set.tab.account':'账户','set.tab.about':'关于',
-    'set.acc.pwd':'密码','set.acc.pwd.btn':'改密码',
+    'set.acc.pwd':'密码','set.acc.pwd.btn':'更改密码',
+    'set.acc.mail':'邮箱','set.acc.mail.btn':'更改邮箱','set.acc.mail.ph':'name@example.com',
     'set.acc.avatar':'头像','set.acc.avatar.btn':'上传头像','set.acc.avatar.reset':'重置',
     'crop.title':'裁剪头像','crop.tip':'拖动调整位置，滑块缩放，输出 1:1 方形头像','crop.cancel':'取消','crop.ok':'确定',
     'set.acc.devices':'登录的设备','set.acc.dev.name':'Windows 电脑','set.acc.dev.this':'这台','set.acc.dev.now':'现在在用',
@@ -3132,7 +3200,8 @@ var I18N = {
     'mod.plc.desc':'Description placeholder: one line about what this mod changes.',
     'tag.玩法':'Gameplay','tag.优化':'Optimization','tag.界面':'UI','tag.世界':'World','tag.前置':'Library','tag.全部':'All',
     'set.title':'Settings','set.tab.general':'General','set.tab.editor':'Editor','set.tab.build':'Build','set.tab.models':'Models & pricing','set.tab.usage':'Usage & balance','set.tab.keys':'API keys','set.tab.account':'Account','set.tab.about':'About',
-    'set.acc.pwd':'Password','set.acc.pwd.btn':'Change',
+    'set.acc.pwd':'Password','set.acc.pwd.btn':'Change password',
+    'set.acc.mail':'Email','set.acc.mail.btn':'Change email','set.acc.mail.ph':'name@example.com',
     'set.acc.avatar':'Avatar','set.acc.avatar.btn':'Upload','set.acc.avatar.reset':'Reset',
     'crop.title':'Crop avatar','crop.tip':'Drag to move, slider to zoom — 1:1 square output','crop.cancel':'Cancel','crop.ok':'Apply',
     'set.acc.devices':'Signed-in devices','set.acc.dev.name':'Windows PC','set.acc.dev.this':'This one','set.acc.dev.now':'In use now',
@@ -3191,6 +3260,7 @@ function applyLang(lang){
   document.querySelectorAll('[data-i18n-ph]').forEach(function(el){ el.placeholder = T(el.dataset.i18nPh); });
   document.querySelectorAll('[data-i18n-title]').forEach(function(el){ el.title = T(el.dataset.i18nTitle); });
   syncUmLang();
+  renderMail();
   renderMods();
   renderUsage();
 }
